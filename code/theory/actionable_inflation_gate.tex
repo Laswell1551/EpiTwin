@@ -1,0 +1,180 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\A}{\mathcal{A}}
+
+\title{Alarm-Conditioned Robust Boundary Value:\\
+Theory Boundary and Pre-Registered Development Result}
+\author{Internal theory note}
+\date{20 July 2026}
+
+\begin{document}
+\maketitle
+
+\section{Question}
+
+The current EpiSync-E rule uses an anytime-valid innovation alarm to activate
+one maximum-uncertainty query.  This separates stationary operation from
+persistent mismatch, but it does not establish that the coverage query has
+positive downstream control value.  The public RAN replay and the standard
+5G-LENA development study make this distinction operational: a detector can
+raise the intended alarm while its fixed response increases decision regret.
+
+This note analyzes a conservative alternative, EpiSync-A.  It keeps the
+existing detector but, after an alarm, ranks telemetry by action-boundary
+value under a declared variance-inflation stress.  A pre-registered
+development experiment tests whether retaining decision relevance is
+sufficient to make the alarm response actionable.
+
+\section{Alarm-conditioned robust boundary value}
+
+For candidate \(i\), let the current score mean be \(\mu_i\), its top-\(m\)
+boundary be \(b_i\), diagonal state variance be \(v_i\), observation variance
+be \(r_i\), and score vector be \(w\).  Under variance-inflation factor
+\(s\geq1\), the variance of the posterior-mean update is
+\begin{equation}
+ \tau_i^2(s)
+ =
+ w^\top\operatorname{diag}
+ \left(
+ \frac{s^2v_i^2}{sv_i+r_i}
+ \right)w .
+ \label{eq:tau}
+\end{equation}
+Writing \(\delta_i=|\mu_i-b_i|\), the expected boundary-loss reduction is
+\begin{equation}
+ V_i(s)
+ =
+ \tau_i(s)\phi\!\left(\frac{\delta_i}{\tau_i(s)}\right)
+ -
+ \delta_i\Phi\!\left(-\frac{\delta_i}{\tau_i(s)}\right).
+ \label{eq:value}
+\end{equation}
+Before an alarm, EpiSync-A uses \(s=1\).  After an alarm it uses the fixed
+stress \(s=\rho_{\max}=2\), the largest alternative already present in the
+locked mixture e-process.  It does not reserve a maximum-uncertainty query.
+The filtering update remains nominal; only acquisition ranking uses the
+stress score.
+
+\begin{proposition}[Monotonic stress response]
+For \(v_i\geq0\), \(r_i>0\), and \(s\geq1\), both \(\tau_i(s)\) and
+\(V_i(s)\) are nondecreasing in \(s\).  They are strictly increasing whenever
+a positively weighted uncertain coordinate is present.
+\end{proposition}
+
+\begin{proof}
+For one coordinate,
+\[
+ f(s)=\frac{s^2v^2}{sv+r},
+ \qquad
+ f'(s)=
+ \frac{v^2s(sv+2r)}{(sv+r)^2}\geq0.
+\]
+Therefore \(\tau_i^2(s)\), and hence \(\tau_i(s)\), is nondecreasing.  For
+\(V(\delta,\tau)=\tau\phi(\delta/\tau)
+-\delta\Phi(-\delta/\tau)\),
+\[
+ \frac{\partial V}{\partial\tau}
+ =
+ \phi(\delta/\tau)>0.
+\]
+Combining the derivatives proves the result.
+\end{proof}
+
+The proposition explains what variance inflation can and cannot do.  It
+increases the value of candidates able to cross an action boundary, but it
+does not identify whether acquiring such a candidate improves a later
+action-conditioned trajectory.  Monotonicity is therefore a sensitivity
+property, not an actionability guarantee.
+
+\section{Inherited null guarantee}
+
+Let \(\widehat\tau\) be the existing EpiSync-E alarm time and let
+\(\pi_V\) denote pure decision VoI.  Let \(\pi_A\) denote EpiSync-A, which is
+identical to \(\pi_V\) before \(\widehat\tau\).
+
+\begin{proposition}[Complete-run policy-deviation control]
+Under the clean-prefix and conditionally Gaussian innovation assumptions of
+the EpiSync-E theorem,
+\begin{equation}
+ \Pp\!\left(
+ \exists t\leq T:\pi_A(t)\neq\pi_V(t)
+ \right)
+ \leq \delta+\alpha .
+ \label{eq:deviation}
+\end{equation}
+If per-slot loss lies in \([0,L_{\max}]\), then under the same null
+\begin{equation}
+ \E\!\left[
+ \left|R_T(\pi_A)-R_T(\pi_V)\right|
+ \right]
+ \leq T L_{\max}(\delta+\alpha).
+ \label{eq:null-regret}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The policies can differ only on the alarm event.  The complete-run
+false-alarm theorem bounds this event by \(\delta+\alpha\), which proves
+\eqref{eq:deviation}.  On the alarm event the absolute cumulative-loss
+difference is at most \(TL_{\max}\); it is zero otherwise.  Taking
+expectations gives \eqref{eq:null-regret}.
+\end{proof}
+
+This result controls accidental policy changes under the ideal null.  It is
+deliberately silent about the sign of the post-alarm task effect.
+
+\section{Locked development experiment}
+
+The method, \(\rho_{\max}=2\), five-seed ranges, three workloads, baselines,
+and six promotion gates were frozen in
+\texttt{research/ACTIONABLE\_INFLATION\_GATE\_PREREG.md} before results.
+The experiment contains 180 controlled, 60 RAN, and 60 packet runs.
+
+\begin{table}[h]
+\centering
+\caption{Pre-registered development-gate summary. Positive effects favor
+EpiSync-A.}
+\begin{tabular}{p{0.31\linewidth}p{0.48\linewidth}c}
+\toprule
+Gate & Observation & Result\\
+\midrule
+Integrity & All 300 expected runs and unique cells present & Pass\\
+Controlled null identity & 15/15 no-alarm pairs exactly equal pure VoI & Pass\\
+Controlled usefulness & Pure-VoI minus EpiSync-A is
+\(0.0041,0.0155,0.0270\), but EpiSync-E minus EpiSync-A is negative at all
+budgets & Fail\\
+RAN harm avoidance & Pure-VoI minus EpiSync-A is \(-0.0020\) and
+\(-0.0046\) on the two score definitions & Fail\\
+Packet benefit retention & EpiSync-A retains \(2.588/8.853=29.2\%\) of the
+EpiSync-E shift gain; mean regret is \(28.356\) versus \(22.090\) & Fail\\
+Nontrivial mechanism & 6,031 robust-versus-nominal query switches & Pass\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+Alarm-conditioned variance inflation is a valid sensitivity mechanism and
+inherits the detector's ideal-null policy-deviation control.  It is not an
+actionability solution.  The development study changes thousands of query
+decisions and modestly improves pure VoI under controlled shift, yet it is
+worse than the fixed exploration response, fails to eliminate RAN harm, and
+loses most of the packet benefit.
+
+Together with the calibrated-critic and joint-observability studies, this
+result rules out three increasingly informed shortcuts: deeper approximate
+rollout, better detection of unavailable reports, and robustified one-step
+boundary value.  The remaining mechanism must learn or bound the
+\emph{downstream control effect of the exploration mode itself}, rather than
+infer actionability from uncertainty calibration alone.
+
+\end{document}

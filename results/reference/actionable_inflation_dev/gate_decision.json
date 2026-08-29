@@ -1,0 +1,53 @@
+{
+  "promotion_pass": false,
+  "gates": {
+    "G1_integrity": {
+      "pass": true,
+      "observed_rows": {
+        "controlled": 180,
+        "ran": 60,
+        "packet": 60
+      },
+      "expected_rows": {
+        "controlled": 180,
+        "ran": 60,
+        "packet": 60
+      }
+    },
+    "G2_null_identity": {
+      "pass": true,
+      "no_alarm_pairs": 15
+    },
+    "G3_controlled_usefulness": {
+      "pass": false,
+      "voi_minus_actionable": {
+        "2": 0.004088055342760422,
+        "3": 0.015500524382441806,
+        "4": 0.027043494915637466
+      },
+      "egate_minus_actionable": {
+        "2": -0.025527458151650206,
+        "3": -0.019022228651958885,
+        "4": -0.016068212178152
+      }
+    },
+    "G4_ran_harm_avoidance": {
+      "pass": false,
+      "voi_minus_actionable": {
+        "throughput_opportunity": -0.0019752608146214987,
+        "service_urgency": -0.004586639654006056
+      }
+    },
+    "G5_packet_benefit_retention": {
+      "pass": false,
+      "pure_minus_actionable": 2.5876666666666663,
+      "pure_minus_egate": 8.85311111111111,
+      "actionable_mean": 28.355555555555554,
+      "egate_mean": 22.090111111111113
+    },
+    "G6_nontrivial_mechanism": {
+      "pass": true,
+      "robust_switches": 6031
+    }
+  }
+}

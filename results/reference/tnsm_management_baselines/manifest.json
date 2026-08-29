@@ -1,0 +1,26 @@
+{
+  "purpose": "TNSM-oriented paired common-task management baseline study",
+  "adapter_boundaries": {
+    "periodic_refresh": "AIDITA-style update-timing adapter: every 60 slots after the calibration prefix, reserve one max-uncertainty query; this is not a reproduction of AIDITA model training or O-RAN testbed",
+    "qkl_gate": "existing common-task Quantile+KL risk-gate adapter",
+    "episync_adaptive": "one-step innovation trigger"
+  },
+  "scenarios": [
+    "stationary",
+    "shift"
+  ],
+  "budgets": [
+    2,
+    3,
+    4
+  ],
+  "seeds": [
+    12400000,
+    12400019
+  ],
+  "workers": 8,
+  "source_sha256": {
+    "runner": "ae0404fdbaa64e8ff3f9c12df0e63b4f7bf5e4e669aed1678523a2c3261503eb",
+    "simulator": "a5e66b139b3f55c4146c244d8c43617d8b6eeb8e5eef79ff78f048617694845b"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "purpose": "Recent common-task extension of the equal-budget baseline family",
+  "formal_run_elapsed_seconds": 151.33255815505981,
+  "postprocess_elapsed_seconds": 0.924767017364502,
+  "scenarios": [
+    "stationary",
+    "shift"
+  ],
+  "budgets": [
+    2,
+    3,
+    4
+  ],
+  "seed_range": [
+    12400000,
+    12400019
+  ],
+  "workers": 8,
+  "postprocess_only": true,
+  "adapter_boundaries": {
+    "go_ra_marginal": "TWC 2024 small-payload expected marginal information-utility knapsack; equal unit costs reduce to one slot-start top-B order",
+    "aif_efe_proxy": "common-task equal-weight pragmatic/epistemic EFE proxy, not the native ActiveDT system",
+    "decision_flip": "SenseCFN-inspired objective-level decision-change probability; no source-side current deviation",
+    "sac_common_task": "frozen TVT 2025 mechanism adaptation; native semantic, power, and compute actions omitted; no evaluation-time training"
+  },
+  "sources": {
+    "go_ra": "10.1109/TWC.2024.3432918",
+    "sac": "10.1109/TVT.2025.3548844"
+  },
+  "environment": {
+    "python": "3.12.7",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "scipy": "1.13.1",
+    "torch": "2.12.1+cpu"
+  },
+  "data_sha256": {
+    "runs.csv": "05b47f5bced7f0ada91d00bd18158c033b9f2ef92fe08d5e2f1b18fe574b86e8",
+    "summary.csv": "5b3d078ebc5e45080fc1984b889bf00bc9143ec0b769f866336810631d8a687b",
+    "paired_tests.csv": "43565fdf7ecd25c8003e6788ede010c58898863d19869d8c1b08a7193957c263",
+    "qa.json": "9383117607f11231adcc2b140193638ecf676e9dd2269fb4961c43b29ad22845",
+    "combined_runs.csv": "396a64c89c210e8a9d334960129191626314775e6d01a2811e4e8b5135bb8072",
+    "combined_summary.csv": "a23c900359b6a046864fd0de62b9d11ac0a4e1c44678a12216a7ee514f63cb7e",
+    "combined_paired_tests.csv": "ceb0e8b6186aae8a55acb80ca9a8efbfe99e33418e61eb7c318f96a25bc74702"
+  },
+  "sha256": {
+    "runner": "37752f836604bf40f55cb7f747c2883fbfb171241067f0ee06f2ddc3d643ea3a",
+    "simulator": "76af39ae9adcd7b3c759e564b27dcf750ba4cecd332cf97c2051fd0cf971ef1e",
+    "sac_harness": "921659d9d382288953b0c4921e007a85381fb13d733e9cabc478fa1bda7f8d26",
+    "sac_policy": "79799bdaf62c153023d0a879ec70c33034d17dd1fb2ca6531647cd4277fbcce2",
+    "locked_base_runs": "a0bc62776bb04023990743d250049ed828dadd15ac927b5da786f5b4c4d35af4"
+  }
+}

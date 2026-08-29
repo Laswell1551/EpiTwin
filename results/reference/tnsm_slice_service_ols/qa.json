@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "rows": 960,
+  "expected_rows": 960,
+  "cells": 48,
+  "seeds_per_cell": [
+    20
+  ],
+  "nan_primary_metrics": 0,
+  "allocation_valid": true,
+  "report_boundary_valid": true,
+  "ols_feedback_budget_valid": true
+}

@@ -1,0 +1,11 @@
+{
+  "status": "pass",
+  "run_rows": 480,
+  "complete_cells": 24,
+  "seeds_per_cell": [
+    20
+  ],
+  "paired_test_rows": 16,
+  "tmc_topk_equivalence_trials": 100,
+  "errors": []
+}

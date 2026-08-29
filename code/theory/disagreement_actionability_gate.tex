@@ -1,0 +1,27 @@
+\subsection{Disagreement-Conditioned Shadow Evidence}
+\label{sec:disagreement-shadow-theory}
+
+Let $\pi_V$ denote nominal decision-VoI acquisition and let $\pi_X$ denote an alternative post-mismatch response. At slot $t$, both policies map the pre-query history $\mathcal F_{t-1}$ to telemetry sets $Q_{V,t}$ and $Q_{X,t}$. Define the predictable eligibility indicator
+\begin{equation}
+ I_t=\mathbf{1}\{Q_{V,t}\neq Q_{X,t}\}.
+\end{equation}
+The comparison outcome is revealed by a delayed audit only after the current action, so $I_t$ cannot depend on that outcome.
+
+Let $T_n$ be the slot of the $n$th eligible disagreement and let
+\begin{equation}
+ D_n=\frac{\ell_{X,T_n}-\ell_{V,T_n}}
+ {\max\{\ell_{X,T_n},\ell_{V,T_n}\}}
+\end{equation}
+when the denominator is positive, and zero otherwise. Then $D_n\in[-1,1]$; negative values favor $\pi_X$. Under the conditional null $\mathbb E[D_n\mid\mathcal F_{T_n-1}]\geq0$, Hoeffding's lemma gives, for fixed $\lambda>0$,
+\begin{equation}
+ \mathbb E\!\left[\exp\!\left(-\lambda D_n-\frac{\lambda^2}{2}\right)\middle|\mathcal F_{T_n-1}\right]\leq1.
+\end{equation}
+Therefore
+\begin{equation}
+ E_n^{\lambda}=\prod_{j=1}^{n}\exp\!\left(-\lambda D_j-\frac{\lambda^2}{2}\right)
+\end{equation}
+is a nonnegative supermartingale on the disagreement-event clock. A fixed mixture over $\lambda$ remains a nonnegative supermartingale, and Ville's inequality implies
+\begin{equation}
+ \Pr_{H_0}\!\left(\sup_n E_n^{A}\geq\frac{1}{\beta}\right)\leq\beta.
+\end{equation}
+Thus switching only after $E_n^A\geq1/\beta$ controls the probability of adopting $\pi_X$ when its conditional regret is not lower on policy-disagreement events. Agreement slots contain no acquisition-mode decision and are not evidence events; omitting them is valid because their eligibility is predictable. The guarantee depends on the declared delayed audit and does not hold if eligibility is chosen after observing counterfactual losses.

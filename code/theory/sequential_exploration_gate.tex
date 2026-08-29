@@ -1,0 +1,230 @@
+\documentclass[10pt,journal,onecolumn]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\Gate}{\textsc{EpiSync-E}}
+
+\title{Anytime-Valid Exploration Gating for Decision-Centric Synchronization}
+\author{Anonymous working note}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note derives the sequential exploration gate used in the locked
+EpiSync-E validation.  A calibration prefix estimates a conservative nominal
+innovation scale.  A finite-horizon e-process then mixes Gaussian
+variance-inflation likelihood ratios over effect sizes and possible change
+points.  The gate has an ideal-model false-alarm probability at most
+$\delta+\alpha$ over the complete run, including calibration uncertainty.
+We also give a deterministic regret decomposition that isolates the cost of
+detection delay from the acquisition rule used before and after the alarm.
+The result does not claim regret dominance: power and downstream utility must
+be established empirically on untouched runs.
+\end{abstract}
+
+\section{Setup}
+
+At slot $t$, the synchronizer queries a set of telemetry bundles.  Enumerate
+the queried bundles after a calibration prefix by $n=1,\ldots,N$.  For bundle
+$n$, let $r_n\in\mathbb{R}^{d}$ be its innovation and let $V_n$ be the
+controller's pre-query predictive covariance plus observation covariance.
+The normalized innovation squared (NIS) is
+\begin{equation}
+  Z_n = r_n^\top V_n^{-1}r_n .
+  \label{eq:nis}
+\end{equation}
+The query index is adaptive: it can depend on all previously synchronized
+telemetry and actions.  All probability statements below are therefore
+conditional on the predictable query history.
+
+\begin{assumption}[Calibrated conditional innovations]
+\label{ass:innovation}
+During a nominal regime there exists an unknown scalar $s>0$ such that
+\begin{equation}
+  V_n^{-1/2}r_n \mid \F_{n-1} \sim \mathcal{N}(0,sI_d).
+  \label{eq:null}
+\end{equation}
+The calibration-prefix innovations are independent of subsequent innovations
+conditional on the frozen controller model.
+\end{assumption}
+
+The scalar $s$ absorbs systematic over- or under-dispersion of the diagonal
+world-model covariance.  Assumption~\ref{ass:innovation} is deliberately
+stronger than the empirical claim: correlated, delayed, or non-Gaussian
+telemetry can violate it, so realized coverage and failure cases must still be
+reported.
+
+\section{Prefix Calibration}
+
+Let $Z^{\mathrm{cal}}_1,\ldots,Z^{\mathrm{cal}}_{n_0}$ be NIS values collected
+before testing and define
+\begin{equation}
+  S_0=\sum_{j=1}^{n_0}Z^{\mathrm{cal}}_j,\qquad
+  \bar{s}=\frac{S_0}{q_{\delta}(dn_0)},
+  \label{eq:scale-upper}
+\end{equation}
+where $q_\delta(k)$ is the lower $\delta$ quantile of a chi-square random
+variable with $k$ degrees of freedom.
+
+\begin{theorem}[One-sided scale coverage]
+\label{thm:scale}
+Under Assumption~\ref{ass:innovation},
+\begin{equation}
+  \Pp(s\leq \bar{s})\geq 1-\delta .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $S_0/s\sim\chi^2_{dn_0}$,
+\[
+ \Pp\!\left(s\leq \frac{S_0}{q_{\delta}(dn_0)}\right)
+ =\Pp\!\left(\frac{S_0}{s}\geq q_{\delta}(dn_0)\right)
+ =1-\delta .
+\]
+\end{proof}
+
+After the prefix, $\bar{s}$ is frozen.  Define the conservatively rescaled
+statistic $Y_n=Z_n/\bar{s}$.
+
+\section{Finite-Horizon Change-Point E-Process}
+
+For a variance-inflation alternative $\rho>1$, use the Gaussian likelihood
+ratio
+\begin{equation}
+ L_{\rho}(Y_n)
+ =\rho^{-d/2}
+   \exp\!\left\{\frac{1}{2}\left(1-\frac{1}{\rho}\right)Y_n\right\}.
+ \label{eq:lr}
+\end{equation}
+The implementation fixes a grid
+\[
+ \mathcal{R}=\{1.02,1.05,1.10,1.20,1.50,2.00\},
+ \qquad R=|\mathcal{R}|.
+\]
+For a known maximum of $N$ queried bundles after calibration, mix uniformly
+over both $\rho\in\mathcal{R}$ and every possible change point
+$\tau\in\{1,\ldots,N\}$:
+\begin{equation}
+ E_n =
+ 1-\frac{n}{N}
+ +\frac{1}{RN}\sum_{\rho\in\mathcal{R}}
+   \sum_{\tau=1}^{n}\prod_{j=\tau}^{n}L_{\rho}(Y_j),
+ \qquad E_0=1.
+ \label{eq:eprocess}
+\end{equation}
+The first term is the unused prior mass of change points that have not yet
+started.  Equation~\eqref{eq:eprocess} admits the $O(R)$ recursion
+\begin{equation}
+ M_{\rho,n}
+ =L_{\rho}(Y_n)\left(M_{\rho,n-1}+\frac{1}{RN}\right),
+ \quad
+ E_n=1-\frac{n}{N}+\sum_{\rho}M_{\rho,n}.
+ \label{eq:recursion}
+\end{equation}
+
+\begin{theorem}[Anytime false-alarm control]
+\label{thm:anytime}
+Under Assumption~\ref{ass:innovation}, the stopping time
+\begin{equation}
+ \hat{\tau}=\inf\{n:E_n\geq 1/\alpha\}
+ \label{eq:alarm}
+\end{equation}
+satisfies
+\begin{equation}
+ \Pp(\hat{\tau}\leq N)\leq \delta+\alpha .
+ \label{eq:total-error}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+On the calibration event $\mathcal{C}=\{s\leq\bar{s}\}$, write
+$\lambda=s/\bar{s}\leq1$.  Conditional on $\F_{n-1}$,
+$Y_n\sim\lambda\chi^2_d$.  Its moment-generating function gives
+\begin{align}
+ \E[L_{\rho}(Y_n)\mid\F_{n-1},\mathcal{C}]
+ &=\rho^{-d/2}
+   \left[1-\lambda\left(1-\frac{1}{\rho}\right)\right]^{-d/2}\\
+ &\leq \rho^{-d/2}(1/\rho)^{-d/2}=1 .
+\end{align}
+Thus every post-change-point likelihood-ratio product is a nonnegative
+supermartingale on $\mathcal{C}$.  The unused mass in
+\eqref{eq:eprocess} makes their finite mixture start at one, so $E_n$ is also
+a nonnegative supermartingale.  Ville's inequality yields
+\[
+ \Pp\!\left(\max_{n\leq N}E_n\geq1/\alpha\mid\mathcal{C}\right)\leq\alpha.
+\]
+Theorem~\ref{thm:scale} and a union bound over $\mathcal{C}^c$ prove
+\eqref{eq:total-error}.
+\end{proof}
+
+\begin{corollary}[Locked validation budget]
+With $\delta=\alpha=0.025$, the complete ideal-model false-alarm probability
+is at most $0.05$.
+\end{corollary}
+
+\section{Acquisition Policy and Regret Decomposition}
+
+\Gate{} uses analytic decision VoI before the alarm.  Beginning with the slot
+after \eqref{eq:alarm}, it reserves the first query for the bundle with maximum
+predictive score uncertainty and spends the remaining budget on analytic
+decision VoI.  The alarm is absorbing within the locked abrupt-shift study.
+
+Let $\nu$ be a true change slot, $\tau$ the slot in which the alarm affects
+acquisition, and $T$ the horizon.  Let $\pi^0$ denote pure decision VoI,
+$\pi^1$ the fixed-reservation policy, and $\pi^\star$ the oracle-time gate
+that uses $\pi^0$ for $t<\nu$ and $\pi^1$ for $t\geq\nu$.  Assume the
+per-slot decision regret lies in $[0,L_{\max}]$.
+
+\begin{theorem}[Detection-delay decomposition]
+\label{thm:delay}
+For identical environment randomness, the difference between \Gate{} and the
+oracle-time gate is confined to the slots between $\nu$ and $\tau$.  Hence
+\begin{equation}
+ \left|R_T(\Gate)-R_T(\pi^\star)\right|
+ \leq L_{\max}|\tau-\nu|,
+ \label{eq:delay-bound}
+\end{equation}
+where no alarm is represented by $\tau=T$.
+\end{theorem}
+
+\begin{proof}
+If $\tau\geq\nu$, both policies use $\pi^0$ before $\nu$ and $\pi^1$ from
+$\tau$ onward; they can differ only on $[\nu,\tau)$.  If $\tau<\nu$, they can
+differ only on $[\tau,\nu)$.  Each differing slot changes cumulative regret
+by at most $L_{\max}$.
+\end{proof}
+
+\begin{remark}[What the theorem does not establish]
+Equation~\eqref{eq:delay-bound} does not show that exploration lowers regret
+after a change, nor that NIS inflation is the only relevant model failure.
+Those are workload-dependent statements.  The locked experiment must report
+alarm rate, detection delay, regret relative to pure VoI and fixed
+reservation, and failure against simple freshness baselines.
+\end{remark}
+
+\section{Implementation Contract}
+
+The validation code follows these fixed choices:
+\begin{itemize}
+ \item controlled calibration prefix: 200 slots;
+ \item public RAN replay prefix: 30 trace rows;
+ \item scale error $\delta=0.025$ and online error $\alpha=0.025$;
+ \item the six-point $\rho$ grid above;
+ \item uniform finite-horizon change-point mixture;
+ \item absorbing switch from pure VoI to one reserved exploration query;
+ \item no threshold fitting on the final seed ranges or public-trace outcome.
+\end{itemize}
+
+The public RAN replay and packet emulator need not satisfy
+Assumption~\ref{ass:innovation}.  Their observed alarm rates are therefore
+model checks, not evidence of the theorem's unconditional validity.
+
+\end{document}

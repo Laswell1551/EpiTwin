@@ -1,0 +1,53 @@
+{
+  "experiment": "TNSM trace-driven multi-slice service assurance",
+  "smoke": false,
+  "methods": [
+    "equal_quota",
+    "static_peak",
+    "reactive_kpi_full",
+    "pclansa_full",
+    "pclansa_budgeted",
+    "prorl_mpc",
+    "ols_exp3",
+    "round_robin",
+    "max_uncertainty",
+    "voi_only",
+    "episync_egate",
+    "full_state_oracle"
+  ],
+  "slices": [
+    "embb",
+    "urllc",
+    "mmtc",
+    "voip"
+  ],
+  "scenarios": [
+    "nominal",
+    "joint_load_radio_shift"
+  ],
+  "budgets": [
+    1,
+    2
+  ],
+  "seeds": 20,
+  "seed_base": 12600000,
+  "horizon": 1600,
+  "burn_in": 200,
+  "capacity_units": 100,
+  "bundle_bytes_accounting": 64,
+  "source_trace_doi": "10.5281/zenodo.17092369",
+  "source_trace_license": "CC BY 4.0",
+  "baseline_sources": {
+    "pclansa": "10.1109/TNSM.2025.3635028",
+    "prorl": "10.1109/TNSM.2024.3373606",
+    "ols_exp3": "10.1109/TNSM.2025.3603391"
+  },
+  "evidence_boundary": "counterfactual emulator, not native O-RAN",
+  "adapter_boundary": {
+    "pclansa": "forecast/KPI/scaling objective adapter, not reproduction",
+    "prorl": "one-step multi-objective adapter, not trained PRORL agent",
+    "ols_exp3": "finite-action EXP3 adapter with charged aggregate feedback"
+  },
+  "script_sha256": "52721b90e9f97c9cc28fa275d821046b35ffe0f302468d0ca020a79cd7b6f363",
+  "trace_driver_sha256": "3d85b4ad20b96630447f7deaadba78c3eecc17e69059bd2ac4044499da1ea501"
+}

@@ -1,0 +1,36 @@
+name: portable-integrity
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install repository and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+      - name: Audit release tree
+        run: |
+          python scripts/check_release.py --strict
+          python scripts/build_release_manifest.py --check
+      - name: Run portable checks
+        run: python scripts/run_smoke.py --tests-only
+      - name: Build source and wheel distributions
+        if: matrix.python-version == '3.12'
+        run: python -m build

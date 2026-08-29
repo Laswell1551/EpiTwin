@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\Dcal}{\mathcal{D}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{Calibrated Terminal Critics for Scalable Telemetry Rollout}
+\author{Working technical note for CalEpi-R}
+\date{July 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note isolates the approximation question left open by scalable
+decision-centric telemetry rollout.  We prove deterministic and
+high-probability bounds that transfer terminal-critic error to acquisition
+suboptimality.  A snapshot-level split-conformal construction gives
+simultaneous coverage over the complete candidate-query set and supports a
+conservative upper-cost acquisition rule.  The results are deliberately local:
+they certify one rollout decision under explicit exchangeability and candidate
+set assumptions, not unrestricted closed-loop policy improvement under
+distribution shift.
+\end{abstract}
+
+\section{Action-conditioned acquisition objective}
+
+Let $x$ denote the controller-observable belief and history features at a
+telemetry decision.  The finite candidate set is $\Q(x)$.  For candidate query
+$q$, let $c(x,q)$ be its known immediate cost and let
+\begin{equation}
+ V^{\pi_0}_H(x,q)
+ =
+ \E\!\left[
+   \sum_{h=0}^{H-1}\gamma^h
+   \ell_{t+h}
+   \,\middle|\,
+   x_t=x,\ q_t=q,\ \pi_0\text{ thereafter}
+ \right]
+ \label{eq:value}
+\end{equation}
+be the $H$-step decision loss obtained by executing a fixed base acquisition
+policy $\pi_0$ after $q$.  Define
+\begin{equation}
+ J(x,q)=c(x,q)+\gamma V^{\pi_0}_H(x,q),\qquad
+ q^\star\in\argmin_{q\in\Q(x)}J(x,q).
+\end{equation}
+The learned critic $\widehat V(x,q)$ produces
+\begin{equation}
+ \widehat q\in\argmin_{q\in\Q(x)}
+ \left\{c(x,q)+\gamma\widehat V(x,q)\right\}.
+ \label{eq:point-rule}
+\end{equation}
+
+\begin{theorem}[Deterministic critic-error transfer]
+\label{thm:deterministic}
+Suppose
+\(
+ |\widehat V(x,q)-V^{\pi_0}_H(x,q)|\leq\varepsilon(x)
+\)
+for every $q\in\Q(x)$.  Then the point-estimate rule
+\eqref{eq:point-rule} satisfies
+\begin{equation}
+ J(x,\widehat q)-J(x,q^\star)
+ \leq 2\gamma\varepsilon(x).
+ \label{eq:twoepsilon}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Add and subtract the critic at $\widehat q$ and $q^\star$.  Optimality of
+$\widehat q$ for the estimated objective gives
+\begin{align*}
+ J(x,\widehat q)
+ &\leq c(x,\widehat q)+\gamma\widehat V(x,\widehat q)
+       +\gamma\varepsilon(x)\\
+ &\leq c(x,q^\star)+\gamma\widehat V(x,q^\star)
+       +\gamma\varepsilon(x)\\
+ &\leq J(x,q^\star)+2\gamma\varepsilon(x).
+\end{align*}
+\end{proof}
+
+The factor two cannot in general be replaced by one: errors of opposite signs
+can make the estimated ordering of two candidates reverse.
+
+\section{Conservative acquisition with nonuniform radii}
+
+Let $r(x,q)\geq0$ be a candidate-dependent error radius and define the upper
+cost
+\begin{equation}
+ U(x,q)=\widehat V(x,q)+r(x,q),\qquad
+ q^{\mathrm{U}}\in\argmin_{q\in\Q(x)}
+ \{c(x,q)+\gamma U(x,q)\}.
+ \label{eq:upper-rule}
+\end{equation}
+
+\begin{theorem}[Upper-cost acquisition bound]
+\label{thm:upper}
+On the event
+\begin{equation}
+ |\widehat V(x,q)-V^{\pi_0}_H(x,q)|
+ \leq r(x,q),\qquad\forall q\in\Q(x),
+ \label{eq:sim-event}
+\end{equation}
+the rule \eqref{eq:upper-rule} satisfies
+\begin{equation}
+ J(x,q^{\mathrm{U}})-J(x,q^\star)
+ \leq 2\gamma r(x,q^\star).
+ \label{eq:upper-bound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Event \eqref{eq:sim-event} implies
+$V^{\pi_0}_H(x,q)\leq U(x,q)$ for every candidate.  Hence
+\begin{align*}
+J(x,q^{\mathrm{U}})
+&\leq c(x,q^{\mathrm{U}})+\gamma U(x,q^{\mathrm{U}})\\
+&\leq c(x,q^\star)+\gamma U(x,q^\star)\\
+&\leq J(x,q^\star)+2\gamma r(x,q^\star).
+\end{align*}
+\end{proof}
+
+Unlike a constant radius, a heteroscedastic radius changes the candidate
+ordering and penalizes regions where the terminal critic is empirically
+unreliable.
+
+\section{Snapshot-level split-conformal calibration}
+
+Fix a fallback query $q_0(x)$ and define the relative continuation cost
+\(
+\Delta(x,q)=V^{\pi_0}_H(x,q)-V^{\pi_0}_H(x,q_0).
+\)
+For calibration snapshot $j$, let $\Q_j$ be its complete candidate set,
+$Y_{jq}$ the observed rollout estimate of $\Delta(x_j,q)$,
+$\widehat\Delta_{jq}$ a critic trained on independent data, and
+$\widehat s_{jq}>0$ an error scale fitted on another independent split.
+Define one one-sided nonconformity score per snapshot,
+\begin{equation}
+ A_j=\max_{q\in\Q_j}
+ \frac{Y_{jq}-\widehat\Delta_{jq}}{\widehat s_{jq}}.
+ \label{eq:group-score}
+\end{equation}
+For $n$ calibration snapshots, let $\widehat \eta_\alpha$ be the
+$\lceil(n+1)(1-\alpha)\rceil$-th order statistic of
+$A_1,\ldots,A_n,+\infty$.  The deployed radius is
+\begin{equation}
+ r(x,q)=\widehat\eta_\alpha\widehat s(x,q).
+ \end{equation}
+
+\begin{assumption}[Snapshot exchangeability]
+The $n$ complete calibration snapshots and the next test snapshot are
+exchangeable after the mean and scale critics have been fixed.  Candidate rows
+within a snapshot need not be independent.
+\end{assumption}
+
+\begin{theorem}[Simultaneous candidate-set upper coverage]
+\label{thm:conformal}
+Under snapshot exchangeability,
+\begin{equation}
+\Pp\!\left[
+ Y_q\leq\widehat\Delta(x,q)+
+ \widehat\eta_\alpha\widehat s(x,q),
+ \ \forall q\in\Q(x)
+\right]\geq1-\alpha.
+\label{eq:coverage}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The snapshot score of the test example has exchangeable rank among the
+$n+1$ scores.  The standard split-conformal rank argument gives
+$\Pp(A_{\mathrm{test}}\leq\widehat\eta_\alpha)\geq1-\alpha$.
+By definition of the maximum in \eqref{eq:group-score}, this event is
+equivalent to all candidate relative costs lying below their upper bounds.
+\end{proof}
+
+\begin{corollary}[High-probability selected-cost certificate]
+Let
+\(
+q^{\mathrm U}\in\argmin_q
+\{\widehat\Delta(x,q)+
+\widehat\eta_\alpha\widehat s(x,q)\}.
+\)
+Under the conditions of Theorem~\ref{thm:conformal},
+\begin{equation}
+\Pp\!\left[
+ Y_{q^{\mathrm U}}\leq
+ \min_{q\in\Q(x)}
+ \{\widehat\Delta(x,q)+
+ \widehat\eta_\alpha\widehat s(x,q)\}
+\right]\geq1-\alpha.
+\end{equation}
+\end{corollary}
+
+\begin{proposition}[Certified safe switch]
+\label{prop:safe-switch}
+Let $q_0$ be the candidate proposed by the fallback acquisition rule and let
+$q_c$ be a critic challenger.  On the simultaneous upper-coverage event of
+Theorem~\ref{thm:conformal}, if
+\begin{equation}
+ \widehat\Delta(x,q_c)+r(x,q_c)<0,
+\label{eq:safe-switch}
+\end{equation}
+and the candidates have equal immediate cost, then
+$J(x,q_c)<J(x,q_0)$.  If \eqref{eq:safe-switch} does not hold and the
+controller retains $q_0$, the critic cannot degrade that acquisition decision
+relative to the fallback.
+\end{proposition}
+
+\begin{proof}
+Upper coverage and \eqref{eq:safe-switch} give
+$\Delta(x,q_c)<0$.  Thus $V^{\pi_0}_H(x,q_c)<
+V^{\pi_0}_H(x,q_0)$.  Equal immediate query costs preserve that ordering in
+$J$.  The fallback statement is immediate because the selected candidate is
+then exactly $q_0$.
+\end{proof}
+
+For CalEpi-R, $q_0$ is the analytic EpiSync candidate and $q_c$ minimizes the
+candidate upper cost.  Combining Proposition~\ref{prop:safe-switch} with
+Theorem~\ref{thm:conformal} makes each accepted switch valid with the declared
+snapshot-level marginal probability, subject to exchangeability.
+
+\section{Scope and failure modes}
+
+\begin{remark}[What is and is not certified]
+The result concerns the candidate objective represented by the rollout target
+$Y$.  Monte Carlo target noise, simulator mismatch, and a change between
+calibration and deployment distributions are not removed by conformal
+calibration.  The guarantee is marginal over an exchangeable test snapshot; it
+does not imply conditional coverage for every network regime.
+\end{remark}
+
+\begin{remark}[Closed-loop use]
+Repeated deployment changes the state distribution.  A one-decision guarantee
+does not automatically compose into monotone infinite-horizon policy
+improvement.  A closed-loop theorem requires either uniform validity over the
+visited distribution, online recalibration under an admissible dependence
+model, or an explicit robust Markov analysis.  These are extensions rather
+than claims of the current study.
+\end{remark}
+
+\begin{remark}[Diagnostic value of failure]
+If empirical simultaneous coverage is below its declared target, the
+high-probability acquisition statement is inapplicable.  If coverage holds but
+online regret does not improve, the critic target or the base-policy rollout
+horizon is not sufficiently aligned with closed-loop value.  These two failure
+modes are experimentally distinguishable.
+\end{remark}
+
+\end{document}

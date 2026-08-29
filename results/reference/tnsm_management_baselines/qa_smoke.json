@@ -1,0 +1,23 @@
+{
+  "status": "pass",
+  "smoke": true,
+  "rows": 162,
+  "expected_rows": 162,
+  "cells": 54,
+  "seeds_per_cell": [
+    3
+  ],
+  "nan_primary_metrics": 0,
+  "methods": [
+    "round_robin",
+    "max_twin_deviation",
+    "information_gain",
+    "max_uncertainty",
+    "episync_voi",
+    "periodic_refresh",
+    "episync_adaptive",
+    "qkl_gate",
+    "episync_egate"
+  ],
+  "errors": []
+}

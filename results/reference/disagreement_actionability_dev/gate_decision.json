@@ -1,0 +1,63 @@
+{
+  "promotion_pass": false,
+  "gates": {
+    "G1_integrity": {
+      "pass": true,
+      "observed_rows": {
+        "controlled": 180,
+        "ran": 60,
+        "packet": 60
+      },
+      "expected_rows": {
+        "controlled": 180,
+        "ran": 60,
+        "packet": 60
+      },
+      "unique_keys": true,
+      "audit_delay_violations": 0
+    },
+    "G2_null_identity": {
+      "pass": true,
+      "eligible_no_mismatch_alarm_pairs": 15
+    },
+    "G3_nontrivial_eligible_clock": {
+      "pass": true,
+      "eligible_shift_disagreements": 6543,
+      "skipped_agreements": 13793
+    },
+    "G4_controlled_usefulness": {
+      "pass": false,
+      "voi_minus_shadow": {
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0
+      },
+      "egate_minus_shadow": {
+        "2": -0.010117476253964197,
+        "3": -0.022137589283593107,
+        "4": -0.025706485739149465
+      }
+    },
+    "G5_ran_harm_avoidance": {
+      "pass": true,
+      "voi_minus_shadow": {
+        "throughput_opportunity": 0.0,
+        "service_urgency": 0.0
+      },
+      "actionability_alarms": 0
+    },
+    "G6_packet_benefit_retention": {
+      "pass": false,
+      "pure_minus_shadow": 0.0,
+      "pure_minus_egate": 6.740666666666667,
+      "dual_mean": 30.57111111111111,
+      "egate_mean": 23.830444444444446
+    },
+    "G7_actionability_separation": {
+      "pass": false,
+      "controlled_shift_alarms": 0,
+      "packet_shift_alarms": 0,
+      "ran_alarms": 0
+    }
+  }
+}

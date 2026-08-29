@@ -1,0 +1,61 @@
+{
+  "status": "completed",
+  "tmc_baseline": {
+    "label": "exact Algorithm-1 special case",
+    "source": "IEEE TMC 2025, DOI 10.1109/TMC.2024.3455357",
+    "equal_bundle_consequence": "Top-K staleness equals Top-K AoI ordering"
+  },
+  "sac_baseline": {
+    "label": "common-task mechanism adaptation; not native TVT reproduction",
+    "source": "IEEE TVT 2025, DOI 10.1109/TVT.2025.3548844",
+    "action_space": "which entity telemetry bundle to synchronize",
+    "omitted_native_actions": "semantic extraction, power, and compute allocation",
+    "training_seed": 730031,
+    "evaluation_seed_family": "9300000 + scenario offset + repeat"
+  },
+  "train_config": {
+    "transitions": 40000,
+    "warmup": 4000,
+    "episode_slots": 240,
+    "batch_size": 256,
+    "replay_capacity": 120000,
+    "hidden": 128,
+    "learning_rate": 0.0003,
+    "gamma": 0.985,
+    "alpha": 0.08,
+    "tau": 0.01,
+    "gradient_clip": 5.0,
+    "update_every": 4,
+    "shaping_weight": 0.25,
+    "training_seed": 730031
+  },
+  "evaluation_config": {
+    "entities": 12,
+    "selected": 3,
+    "horizon": 1800,
+    "burn_in": 200,
+    "seeds": 20,
+    "budgets": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "scenarios": [
+      "stationary",
+      "shift"
+    ],
+    "obs_var": [
+      0.05,
+      0.04,
+      0.03
+    ],
+    "score_weights": [
+      1.0,
+      0.75,
+      1.3
+    ],
+    "variance_floor": 1e-08
+  },
+  "elapsed_seconds": 802.9721791744232
+}

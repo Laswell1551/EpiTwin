@@ -1,0 +1,4 @@
+THEORY_NUMERICAL_CHECK_PASS
+box_closed_form_trials=1000
+ellipsoid_support_trials=500
+discrete_voi_trials=1000

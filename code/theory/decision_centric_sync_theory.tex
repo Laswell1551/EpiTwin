@@ -1,0 +1,637 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vhat}{v_{\widehat a}}
+\newcommand{\ahat}{\widehat a}
+\newcommand{\astar}{a^\star}
+\newcommand{\risk}{\rho}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Top}{Top}
+\DeclareMathOperator{\TV}{TV}
+
+\title{Decision-Centric World-Model Synchronization:\\
+Certificates, Regret Bounds, and the Value of Telemetry}
+\author{Working technical note for EpiTwin}
+\date{July 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note develops the theory used by a decision-centric telemetry
+synchronization policy.  The main object is an action certificate: a computable
+upper bound on the worst decision regret induced by the remaining world-model
+uncertainty.  A support-function characterization gives an exact certificate
+for any finite action set.  It yields a closed form for top-$m$ scheduling under
+rectangular score uncertainty and a correlated ellipsoidal certificate.
+Calibrated uncertainty sets turn these deterministic results into
+high-probability regret guarantees.  We also prove that Bayesian telemetry
+value is nonnegative and isolate a model-mismatch term that explains why purely
+decision-local acquisition can fail after a distribution shift.  The note
+states the assumptions needed by every result and separates proved statements
+from open extensions.
+\end{abstract}
+
+\section{Decision-centric synchronization model}
+
+Let $S\in\R^K$ be the decision-relevant score vector produced from the physical
+network state.  A feasible action $a\in\A$ has an incidence or allocation vector
+$v_a\in\R^K$ and utility
+\begin{equation}
+    U(a,S) = \langle v_a,S\rangle .
+    \label{eq:linear-utility}
+\end{equation}
+This representation includes top-$m$ scheduling, matching, routing over a
+finite path set, and discretized resource allocation.  The clairvoyant action
+and the regret of a synchronized action $\ahat$ are
+\begin{align}
+    \astar(S) &\in \argmax_{a\in\A} \langle v_a,S\rangle,\\
+    R(\ahat,S) &=
+    \langle v_{\astar(S)}-v_{\ahat},S\rangle
+    = \max_{a\in\A}\langle v_a-\vhat,S\rangle .
+    \label{eq:regret}
+\end{align}
+The world model supplies an uncertainty set $\C$ for $S$.  The set may be a
+coordinate-wise confidence box, a correlated ellipsoid, or another calibrated
+convex region.
+
+\begin{definition}[Decision equivalence]
+An action $\ahat$ is decision-equivalent over $\C$ if it is optimal for every
+$s\in\C$:
+\begin{equation}
+    \langle \vhat,s\rangle
+    = \max_{a\in\A}\langle v_a,s\rangle,
+    \qquad \forall s\in\C.
+\end{equation}
+\end{definition}
+
+Decision equivalence is stronger than agreement at the posterior mean.  It
+certifies that no unresolved state compatible with the uncertainty set can
+change the selected network action.
+
+\section{Exact certificate for a finite action set}
+
+For a nonempty compact uncertainty set $\C$, define its support function
+\begin{equation}
+    h_{\C}(d) = \sup_{s\in\C}\langle d,s\rangle .
+\end{equation}
+The following result converts the remaining state uncertainty directly into a
+decision-regret certificate.
+
+\begin{theorem}[Support-function regret certificate]
+\label{thm:support}
+Let $\A$ be finite and $\C\subset\R^K$ be nonempty and compact.  The exact
+worst-case regret of $\ahat$ over $\C$ is
+\begin{equation}
+    W_{\C}(\ahat)
+    := \sup_{s\in\C}R(\ahat,s)
+    = \max_{a\in\A} h_{\C}(v_a-\vhat).
+    \label{eq:support-certificate}
+\end{equation}
+Moreover, $\ahat$ is decision-equivalent over $\C$ if and only if
+$W_{\C}(\ahat)=0$.
+\end{theorem}
+
+\begin{proof}
+Using \eqref{eq:regret} and the finiteness of $\A$,
+\begin{align}
+ \sup_{s\in\C}R(\ahat,s)
+ &=\sup_{s\in\C}\max_{a\in\A}
+     \langle v_a-\vhat,s\rangle\\
+ &=\max_{a\in\A}\sup_{s\in\C}
+     \langle v_a-\vhat,s\rangle
+ =\max_{a\in\A}h_{\C}(v_a-\vhat).
+\end{align}
+The action $a=\ahat$ contributes zero, so $W_{\C}(\ahat)\geq 0$.  The value is
+zero exactly when every alternative action has nonpositive utility gap for
+every $s\in\C$, which is precisely decision equivalence.
+\end{proof}
+
+The theorem applies beyond top-$m$ selection.  Its computational difficulty is
+the maximization over feasible actions.  For many networking action families,
+the maximization is an existing combinatorial oracle with an uncertainty bonus
+added to its objective.
+
+\subsection{Calibrated probabilistic guarantee}
+
+\begin{corollary}[High-probability and expected regret]
+\label{cor:coverage}
+Suppose a history-dependent uncertainty set $\C_\delta(H)$ satisfies
+\begin{equation}
+    \Pp\!\left(S\in\C_\delta(H)\mid H\right)\geq 1-\delta.
+\end{equation}
+Then, conditionally on $H$,
+\begin{equation}
+    \Pp\!\left(
+      R(\ahat,S)\leq W_{\C_\delta(H)}(\ahat)
+      \,\middle|\, H
+    \right)\geq 1-\delta.
+    \label{eq:hp-bound}
+\end{equation}
+If $0\leq R(\ahat,S)\leq R_{\max}$ almost surely, then
+\begin{equation}
+    \E[R(\ahat,S)\mid H]
+    \leq W_{\C_\delta(H)}(\ahat)+\delta R_{\max}.
+    \label{eq:expected-bound}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+On the coverage event, Theorem~\ref{thm:support} bounds the regret by
+$W_{\C_\delta(H)}(\ahat)$.  Splitting the conditional expectation over the
+coverage event and its complement gives
+\[
+\E[R\mid H]
+\leq (1-\delta)W_{\C_\delta(H)}(\ahat)+\delta R_{\max},
+\]
+which implies \eqref{eq:expected-bound}.
+\end{proof}
+
+The guarantee is only as reliable as the uncertainty-set coverage.  Empirical
+calibration is therefore part of the method rather than a cosmetic
+post-processing step.
+
+\section{Closed-form top-\texorpdfstring{$m$}{m} certificate}
+
+Consider the action family
+\begin{equation}
+    \A_m=\{A\subseteq[K]: |A|=m\},\qquad
+    U(A,s)=\sum_{i\in A}s_i.
+\end{equation}
+Let $\widehat A=\Top_m(\mu)$ be the set selected from predicted means.  Suppose
+the score uncertainty set is the box
+\begin{equation}
+    \C_{\Box}=
+    \{s\in\R^K:L_i\leq s_i\leq U_i,\ i\in[K]\},
+    \quad
+    L_i=\mu_i-r_i,\quad U_i=\mu_i+r_i.
+    \label{eq:box}
+\end{equation}
+This robust set permits all coordinate extremes simultaneously.  It does not
+require probabilistic independence, but its tightness depends on whether a box
+is an appropriate joint confidence region.
+
+\begin{theorem}[Necessary and sufficient top-$m$ certificate]
+\label{thm:topm-certificate}
+The selected set $\widehat A$ is decision-equivalent over $\C_{\Box}$ if and
+only if
+\begin{equation}
+    \min_{i\in\widehat A}L_i
+    \geq
+    \max_{j\notin\widehat A}U_j.
+    \label{eq:separation}
+\end{equation}
+The optimizer is unique for every $s\in\C_{\Box}$ if the inequality is strict.
+\end{theorem}
+
+\begin{proof}
+If \eqref{eq:separation} holds, every selected item has score at least as large
+as every excluded item for all $s\in\C_{\Box}$, so no swap can improve the
+utility.  Conversely, if the condition fails, there are
+$i\in\widehat A$ and $j\notin\widehat A$ with $L_i<U_j$.  Setting
+$s_i=L_i$ and $s_j=U_j$ makes the swap from $i$ to $j$ strictly improve the
+utility.  Thus $\widehat A$ cannot be optimal for every $s\in\C_{\Box}$.
+\end{proof}
+
+The binary separation test says whether the decision is certified.  The next
+result quantifies how bad an uncertified decision can be.
+
+\begin{theorem}[Exact box regret for top-$m$]
+\label{thm:topm-regret}
+Let $k_{\max}=\min\{m,K-m\}$.  Sort the upper bounds of excluded items in
+nonincreasing order,
+\[
+    U^{\mathrm{out}}_{(1)}\geq\cdots
+    \geq U^{\mathrm{out}}_{(K-m)},
+\]
+and sort the lower bounds of selected items in nondecreasing order,
+\[
+    L^{\mathrm{in}}_{(1)}\leq\cdots
+    \leq L^{\mathrm{in}}_{(m)}.
+\]
+Then the exact worst-case decision regret is
+\begin{equation}
+    W_{\C_{\Box}}(\widehat A)
+    =
+    \max_{0\leq k\leq k_{\max}}
+    \left[
+      \sum_{r=1}^{k}
+      \left(U^{\mathrm{out}}_{(r)}
+      -L^{\mathrm{in}}_{(r)}\right)
+    \right],
+    \label{eq:topm-exact}
+\end{equation}
+where the empty sum for $k=0$ is zero.
+\end{theorem}
+
+\begin{proof}
+Any alternative top-$m$ action differs from $\widehat A$ by swapping $k$
+excluded items into the set and $k$ selected items out.  For fixed swap sets,
+the support function of the box sets incoming coordinates to their upper
+bounds and outgoing coordinates to their lower bounds.  Among all swaps of
+size $k$, the largest gap therefore uses the $k$ largest excluded upper bounds
+and the $k$ smallest selected lower bounds.  Maximizing over feasible $k$ and
+applying Theorem~\ref{thm:support} gives \eqref{eq:topm-exact}.
+\end{proof}
+
+\begin{corollary}[Radius-only regret bound]
+\label{cor:radius}
+For any $s\in\C_{\Box}$, let $A^\star=\Top_m(s)$.  Then
+\begin{equation}
+    R(\widehat A,s)
+    \leq
+    \sum_{i\in A^\star\triangle\widehat A}r_i
+    \leq 2m\max_i r_i.
+    \label{eq:radius-bound}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Pair every $p\in A^\star\setminus\widehat A$ with an element
+$q\in\widehat A\setminus A^\star$.  Since $\widehat A$ contains the $m$
+largest means, $\mu_q\geq\mu_p$.  Hence
+\[
+    s_p-s_q
+    \leq(\mu_p+r_p)-(\mu_q-r_q)
+    \leq r_p+r_q.
+\]
+Summing over the mismatched pairs proves the first inequality.  At most $m$
+pairs are mismatched, which proves the second.
+\end{proof}
+
+Equation~\eqref{eq:topm-exact} is the sharper computable certificate.
+Corollary~\ref{cor:radius} exposes the structural dependence on uncertainty
+concentrated near items whose membership can change.
+
+\section{Correlated score uncertainty}
+
+Coordinate boxes ignore covariance and can be conservative.  Let the score
+uncertainty be the ellipsoid
+\begin{equation}
+    \C_{\mathrm{ell}}=
+    \left\{
+      \mu+\Sigma^{1/2}z:\|z\|_2\leq\beta
+    \right\},
+    \label{eq:ellipsoid}
+\end{equation}
+where $\Sigma\succeq 0$ may contain cross-entity correlations.
+
+\begin{theorem}[Exact correlated certificate]
+\label{thm:ellipsoid}
+For any finite action set,
+\begin{equation}
+    W_{\C_{\mathrm{ell}}}(\ahat)
+    =
+    \max_{a\in\A}
+    \left\{
+      \langle v_a-\vhat,\mu\rangle
+      +\beta
+      \sqrt{(v_a-\vhat)^\top
+      \Sigma(v_a-\vhat)}
+    \right\}.
+    \label{eq:ellipsoid-certificate}
+\end{equation}
+Consequently, $\ahat$ is decision-equivalent over the ellipsoid if and only if
+every alternative action has nonpositive uncertainty-adjusted utility gap in
+\eqref{eq:ellipsoid-certificate}.
+\end{theorem}
+
+\begin{proof}
+For $d=v_a-\vhat$, the support function of \eqref{eq:ellipsoid} is
+\[
+ h_{\C_{\mathrm{ell}}}(d)
+ =\langle d,\mu\rangle+
+   \sup_{\|z\|_2\leq\beta}
+   \langle \Sigma^{1/2}d,z\rangle
+ =\langle d,\mu\rangle+
+   \beta\sqrt{d^\top\Sigma d}.
+\]
+Substitution into Theorem~\ref{thm:support} proves the result.
+\end{proof}
+
+The covariance term measures uncertainty only along action-difference
+directions.  Common-mode uncertainty that shifts two competing actions equally
+does not inflate the certificate, whereas a state-MSE objective still counts
+it.
+
+\section{Bayesian value of telemetry}
+
+The robust certificate bounds the consequence of unresolved uncertainty.
+Telemetry selection can also be defined directly through Bayesian decision
+risk.  Let $b$ denote the current posterior over state $X$, let
+$L(a,X)$ be a loss, and define
+\begin{equation}
+    \risk(b)=\min_{a\in\A}\E_b[L(a,X)].
+    \label{eq:bayes-risk}
+\end{equation}
+A query $q$ produces observation $Y_q$ and posterior $b^{q,Y_q}$.  Its
+decision value is
+\begin{equation}
+    V_{\mathrm{dec}}(q\mid b)
+    =
+    \risk(b)-
+    \E_{Y_q\mid b}\left[\risk(b^{q,Y_q})\right].
+    \label{eq:voi}
+\end{equation}
+
+\begin{proposition}[Nonnegative value of information]
+\label{prop:voi}
+For every query $q$,
+\begin{equation}
+    V_{\mathrm{dec}}(q\mid b)\geq 0.
+\end{equation}
+Equality holds whenever one pre-query Bayes action remains Bayes-optimal for
+almost every query outcome.
+\end{proposition}
+
+\begin{proof}
+Let $a_b$ minimize the pre-query risk.  The posterior Bayes action can always
+ignore the observation and use $a_b$.  Therefore,
+\begin{align}
+\E_{Y_q}\!\left[
+  \min_a\E[L(a,X)\mid Y_q]
+\right]
+&\leq
+\E_{Y_q}\!\left[
+  \E[L(a_b,X)\mid Y_q]
+\right]\\
+&=\E_b[L(a_b,X)]
+=\risk(b).
+\end{align}
+Subtracting the left-hand side proves nonnegativity.  If $a_b$ is posterior
+optimal almost surely, the inequality is an equality.
+\end{proof}
+
+With telemetry cost $c(q)>0$, the one-step decision-efficient rule is
+\begin{equation}
+    q^\star\in\argmax_q
+    \frac{V_{\mathrm{dec}}(q\mid b)}{c(q)}.
+    \label{eq:cost-voi}
+\end{equation}
+This objective values a measurement only through its ability to improve the
+downstream action.  The theorem does not imply that greedy selection is
+globally optimal under a multi-query budget; such a claim would require an
+adaptive-submodularity or problem-specific dynamic-programming argument.
+
+\section{Why distribution shift requires exploration}
+
+Decision-local acquisition is evaluated under a posterior model.  If that
+model is misspecified, a query can appear decision-irrelevant because the model
+does not represent the state region in which it matters.  The following
+standard decision-risk decomposition makes this failure mode explicit.
+
+\begin{proposition}[Model-mismatch penalty]
+\label{prop:tv}
+Let $P$ be the true conditional state distribution and $Q$ the world-model
+distribution.  Assume $0\leq L(a,X)\leq L_{\max}$ for all actions and states.
+Let
+\[
+ a_P\in\argmin_a\E_P[L(a,X)],
+ \qquad
+ a_Q\in\argmin_a\E_Q[L(a,X)].
+\]
+Then
+\begin{equation}
+    \E_P[L(a_Q,X)]-\E_P[L(a_P,X)]
+    \leq 2L_{\max}\TV(P,Q).
+    \label{eq:tv-bound}
+\end{equation}
+If $P$ is absolutely continuous with respect to $Q$, Pinsker's inequality
+further gives
+\begin{equation}
+    \E_P[L(a_Q,X)]-\E_P[L(a_P,X)]
+    \leq L_{\max}\sqrt{2D_{\mathrm{KL}}(P\|Q)}.
+    \label{eq:kl-bound}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Optimality of $a_Q$ under $Q$ gives
+\begin{align}
+\E_P L(a_Q)-\E_P L(a_P)
+&=
+[\E_P L(a_Q)-\E_Q L(a_Q)]\\
+&\quad+
+[\E_Q L(a_Q)-\E_Q L(a_P)]\\
+&\quad+
+[\E_Q L(a_P)-\E_P L(a_P)]\\
+&\leq 2L_{\max}\TV(P,Q).
+\end{align}
+The KL form follows from
+$\TV(P,Q)\leq\sqrt{D_{\mathrm{KL}}(P\|Q)/2}$.
+\end{proof}
+
+Proposition~\ref{prop:tv} separates two reasons to collect telemetry.  The
+decision value in \eqref{eq:voi} reduces risk represented by the current
+posterior.  Epistemic or change-detection queries are needed to control the
+model-mismatch term.  This decomposition supports an adaptive allocation
+rather than a fixed pragmatic--epistemic coefficient: when a calibrated shift
+statistic is small, most telemetry can target decision risk; when it is large,
+some budget must reduce or test model mismatch.
+
+\section{Certificate-driven acquisition objective}
+
+For a candidate query $q$, let $Y_q$ denote its possible outcome,
+$\C^{q,Y_q}$ the updated uncertainty set, and
+$\widehat a^{q,Y_q}$ the updated action.  The expected certificate reduction
+per byte is
+\begin{equation}
+    G_{\mathrm{cert}}(q)
+    =
+    \frac{
+      W_{\C}(\ahat)
+      -
+      \E_{Y_q}\!\left[
+        W_{\C^{q,Y_q}}(\widehat a^{q,Y_q})
+      \right]
+    }{c(q)}.
+    \label{eq:certificate-gain}
+\end{equation}
+Unlike $V_{\mathrm{dec}}$, this quantity need not be nonnegative for arbitrary
+approximate or separately calibrated posterior sets.  It is nonnegative if
+every posterior set is nested, $\C^{q,y}\subseteq\C$, and the updated action
+minimizes the certificate over $\A$.  Indeed,
+\[
+W_{\C^{q,y}}(\widehat a^{q,y})
+\leq W_{\C^{q,y}}(\ahat)
+\leq W_{\C}(\ahat).
+\]
+Without these conditions, certificate gain should be treated as a diagnostic
+or clipped at zero while the Bayesian decision value remains the optimization
+objective.
+
+A conservative synchronization policy can use the following logic:
+\begin{enumerate}
+    \item compute $\ahat$ and $W_{\C_\delta}(\ahat)$;
+    \item stop when $W_{\C_\delta}(\ahat)=0$, because the action is certified;
+    \item otherwise rank decision queries by \eqref{eq:cost-voi} or
+    \eqref{eq:certificate-gain};
+    \item reserve exploratory telemetry when a calibrated shift statistic
+    indicates that the model-mismatch term in \eqref{eq:tv-bound} is not
+    negligible;
+    \item update the belief, uncertainty set, and action after every query.
+\end{enumerate}
+
+\section{Action-conditioned rollout extension}
+
+The closed-form boundary value is one-step and can miss telemetry whose main
+benefit is to change a control action and hence future state transitions.
+Recent finite-state pragmatic-control methods make this coupling explicit.
+The smallest principled extension is therefore a rollout, not an additional
+weighted heuristic.
+
+Let $b\in\mathcal B$ denote the controller belief, let $q\in\mathcal Q(b)$ be
+an acquisition decision (including a no-query action), and let the fixed
+downstream controller induce one-stage cost $g(b,q)$ and belief transition
+$P(\cdot\mid b,q)$.  For discount $\gamma\in(0,1)$, define
+\begin{equation}
+ (T_q V)(b)=g(b,q)+\gamma\E[V(B')\mid b,q],
+ \qquad
+ (TV)(b)=\min_{q\in\mathcal Q(b)}(T_qV)(b).
+\end{equation}
+The analytic boundary value is a tractable approximation to the immediate
+difference between query and no-query branches.  A rollout additionally uses
+a terminal value supplied by a base synchronization policy.
+
+\begin{theorem}[Policy-improving synchronization rollout]
+Let $\pi_0$ be any stationary acquisition policy with exact discounted value
+$V^{\pi_0}$.  Define
+\begin{equation}
+ \pi_1(b)\in\arg\min_{q\in\mathcal Q(b)}
+ (T_qV^{\pi_0})(b).
+ \label{eq:rollout}
+\end{equation}
+Then $V^{\pi_1}(b)\le V^{\pi_0}(b)$ for every belief $b$.
+\end{theorem}
+\begin{proof}
+By greediness,
+$T_{\pi_1}V^{\pi_0}=TV^{\pi_0}\le
+T_{\pi_0}V^{\pi_0}=V^{\pi_0}$.
+The policy Bellman operator $T_{\pi_1}$ is monotone and a
+$\gamma$-contraction.  Repeated application gives
+$T_{\pi_1}^nV^{\pi_0}\le V^{\pi_0}$ for every $n$; taking
+$n\to\infty$ yields $V^{\pi_1}\le V^{\pi_0}$.
+\end{proof}
+
+This is the standard policy-improvement argument specialized to telemetry
+acquisition, not a new reinforcement-learning theorem.  An exact terminal
+value prevents the finite-horizon oscillations caused by a zero terminal cost
+and guarantees that rollout does not degrade its base policy.  In a large
+multi-entity system, $V^{\pi_0}$ must be approximated by a learned critic or
+short world-model rollout.  The guarantee then needs a separate
+approximation-error analysis, and the compute--regret trade-off must be
+measured.
+
+\subsection{The implemented scalable approximation}
+
+For the multi-source experiment we instantiate the preceding idea as
+\emph{EpiSync-R}, while keeping its approximation boundary explicit.  Let
+$\mathcal R(b)$ be the sum of the Gaussian top-$m$ boundary-loss certificates
+under belief $b$, let $F(b,a)$ be one world-model prediction after controller
+action $a$, and let $V_i^{(1)}(b)$ denote the analytic one-step value in
+\eqref{eq:cost-voi}.  We first shortlist the four available sources with the
+largest $V_i^{(1)}(b)$.  For shortlisted source $i$, two antithetic posterior
+score points $b_i^+$ and $b_i^-$ match the variance of its scalar
+posterior-mean score update.  The implemented acquisition score is
+\begin{equation}
+\begin{split}
+\widehat V_i^{\mathrm R}(b)
+={}&V_i^{(1)}(b)+\gamma\Big[
+ \mathcal R\!\left(F(b,a^0)\right)\\
+&-\frac12\sum_{\sigma\in\{-,+\}}
+ \mathcal R\!\left(F(b_i^\sigma,a_i^\sigma)\right)
+\Big],
+\label{eq:scalable-rollout}
+\end{split}
+\end{equation}
+where $a^0$ and $a_i^\sigma$ are the top-$m$ actions before and after the
+corresponding query branch.  As in the robust one-step policy, the first query
+is reserved for global coverage; \eqref{eq:scalable-rollout} ranks the
+remaining queries.
+
+Equation~\eqref{eq:scalable-rollout} is action-conditioned and computationally
+bounded, but $\mathcal R$ is a boundary-risk surrogate rather than the exact
+$V^{\pi_0}$.  Therefore the policy-improvement theorem above does not apply to
+EpiSync-R.  In particular, the approximate rollout may be neutral or harmful
+when its one-step world model or terminal critic is miscalibrated.  This is a
+testable failure mode, not a property that can be removed by the exact-value
+theorem.
+
+\section{Assumptions, boundaries, and next proof targets}
+
+\begin{table}[t]
+\centering
+\caption{Status of the theoretical statements.  ``Proved'' means proved in
+this note under the stated assumptions; it does not assert novelty relative to
+all prior literature.}
+\begin{tabular}{p{0.34\linewidth}p{0.18\linewidth}p{0.38\linewidth}}
+\toprule
+Statement & Status & Main boundary\\
+\midrule
+Finite-action support certificate
+& Proved
+& Linear utility in a decision-relevant score vector\\
+Top-$m$ rectangular closed form
+& Proved
+& One-step fixed-cardinality selection; box may be conservative\\
+Correlated ellipsoidal certificate
+& Proved
+& Requires a calibrated joint ellipsoid and an action oracle\\
+High-probability regret guarantee
+& Proved
+& Inherits uncertainty-set coverage error\\
+Nonnegative Bayesian telemetry value
+& Proved
+& One query; no greedy multi-step optimality claim\\
+Model-mismatch penalty
+& Proved
+& Bounded loss and conditional distributions $P,Q$\\
+Policy-improving rollout
+& Proved (standard specialization)
+& Exact base-policy value and fixed downstream controller\\
+Scalable EpiSync-R score in \eqref{eq:scalable-rollout}
+& Heuristic approximation
+& Top-4 pruning, two score sigma points, and boundary-risk terminal critic\\
+Adaptive greedy approximation ratio
+& Open
+& Needs adaptive submodularity or a weaker problem-specific property\\
+Multi-step controlled dynamics
+& Open
+& Current certificate is for the next decision, not long-horizon control\\
+Online change-point guarantee
+& Open
+& Needs a specified detector, delay bound, and false-alarm control\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The finite-action certificate already covers constrained actions once their
+incidence vectors are specified.  The most important next theoretical step is
+not another top-$m$ inequality.  It is a dynamic result that connects
+change-detection delay, exploration expenditure, and cumulative decision
+regret under an action-conditioned transition model.  Until that result is
+proved, claims should remain one-step or episode-local.
+
+\end{document}

@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "seeds": 20,
+  "horizon": 1000,
+  "burn_in": 150,
+  "budget": 3,
+  "methods": [
+    "max_uncertainty",
+    "aif_efe_proxy",
+    "episync_voi",
+    "episync"
+  ],
+  "conditions": {
+    "nominal": {
+      "loss": 0.0,
+      "delay": 0,
+      "compression": 0.0
+    },
+    "loss-10pct": {
+      "loss": 0.1,
+      "delay": 0,
+      "compression": 0.0
+    },
+    "delay-2slot": {
+      "loss": 0.0,
+      "delay": 2,
+      "compression": 0.0
+    },
+    "compression-1x": {
+      "loss": 0.0,
+      "delay": 0,
+      "compression": 1.0
+    }
+  },
+  "certificate_betas": [
+    1.0,
+    1.64,
+    1.96,
+    2.58
+  ],
+  "delay_interpretation": "uncompensated stale telemetry stress test"
+}

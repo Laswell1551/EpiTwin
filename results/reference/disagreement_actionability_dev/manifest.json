@@ -1,0 +1,76 @@
+{
+  "experiment": "EpiTwin-S disagreement-conditioned shadow evaluation development",
+  "preregistration": "research\\DISAGREEMENT_ACTIONABILITY_PREREG.md",
+  "methods": [
+    "voi_only",
+    "egate",
+    "fixed",
+    "efe",
+    "round_robin",
+    "shadow"
+  ],
+  "actionability_beta": 0.025,
+  "actionability_lambda_grid": [
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.5,
+    1.0
+  ],
+  "audit_delay_slots": 1,
+  "controlled_seeds": [
+    11200000,
+    11200004
+  ],
+  "ran_seed_bases": {
+    "throughput_opportunity": 11300000,
+    "service_urgency": 11310000
+  },
+  "packet_seed_bases": {
+    "nominal": 11400000,
+    "load_interference_shift": 11410000
+  },
+  "expected_rows": {
+    "controlled": 180,
+    "ran": 60,
+    "packet": 60
+  },
+  "config": {
+    "entities": 12,
+    "selected": 3,
+    "horizon": 1800,
+    "burn_in": 200,
+    "seeds": 5,
+    "budgets": [
+      2,
+      3,
+      4
+    ],
+    "scenarios": [
+      "stationary",
+      "shift"
+    ],
+    "obs_var": [
+      0.05,
+      0.04,
+      0.03
+    ],
+    "score_weights": [
+      1.0,
+      0.75,
+      1.3
+    ],
+    "variance_floor": 1e-08
+  },
+  "ran_common_random_numbers": "one pre-generated observation-noise vector per UE and slot, shared by methods and counterfactual modes",
+  "source_hashes": {
+    "runner": "432ed3039b0d0cfe2ed54d3cb90f2006cb025ef05619c464052586b1fdae0955",
+    "preregistration": "f02d30ad6ba74d7fe45a0c36a932ecead4ad94263c7a6dfb2e2fecc5c6224cb4",
+    "mismatch_gate": "9c6da312f84fd85628d54cbf535b8263cc5748fb59797cefd4d046912d8b3149",
+    "controlled": "a5e66b139b3f55c4146c244d8c43617d8b6eeb8e5eef79ff78f048617694845b",
+    "ran": "7489891be5e0a381fbfafdc73f926612ed35235f95f44da1a09fe219f9904b99",
+    "packet": "3d85b4ad20b96630447f7deaadba78c3eecc17e69059bd2ac4044499da1ea501"
+  },
+  "promotion_pass": false
+}

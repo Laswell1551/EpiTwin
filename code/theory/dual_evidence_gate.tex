@@ -1,0 +1,141 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+
+\title{EpiSync-D: Delayed Dual-Evidence Gate\\Theory Note}
+\author{Internal development note}
+\date{20 July 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{Scope.}
+This note analyzes the second, actionability-specific gate in EpiSync-D.
+The first gate is the unchanged prefix-calibrated mismatch e-process.  Before
+that gate alarms, the controller uses pure analytic decision value of
+information (VoI).  Afterward, a one-slot-delayed complete-state audit compares
+pure VoI, denoted \(V\), with reserve-one exploration, denoted \(X\).  This
+additional delayed-feedback assumption is essential and is not supplied by the
+fast telemetry path.
+
+\section{Delayed paired audit}
+
+Let \(\ell_{V,t}\) and \(\ell_{X,t}\) be the one-slot decision regrets obtained
+by replaying the two acquisition modes from the same recorded pre-query belief
+and exogenous report realization.  Define
+\[
+D_t =
+\begin{cases}
+(\ell_{X,t}-\ell_{V,t})/
+ \max\{\ell_{X,t},\ell_{V,t}\},&
+\max\{\ell_{X,t},\ell_{V,t}\}>0,\\
+0,&\text{otherwise}.
+\end{cases}
+\]
+Then \(D_t\in[-1,1]\), with \(D_t<0\) favoring reserve-one exploration.
+The mode for slot \(t\) is measurable with respect to \(\F_{t-1}\); the audit
+\(D_t\) enters the gate only after that mode and the current action have been
+fixed.
+
+\begin{assumption}[Predictable non-benefit null]
+For every post-mismatch audit time,
+\[
+  \E[D_t\mid\F_{t-1}]\geq 0.
+\]
+\end{assumption}
+
+For a fixed \(\lambda>0\), let
+\[
+ E_t^\lambda
+ =\prod_{j=1}^t
+   \exp\{-\lambda D_j-\lambda^2/2\},
+\qquad
+ E_t^A=\frac{1}{|\Lambda|}\sum_{\lambda\in\Lambda}E_t^\lambda ,
+\]
+where
+\(\Lambda=\{0.02,0.05,0.10,0.20,0.50,1.00\}\).
+
+\begin{proposition}[Anytime-valid actionability test]
+Under the predictable non-benefit null, each
+\(\{E_t^\lambda\}_{t\geq0}\) and their fixed-weight mixture
+\(\{E_t^A\}_{t\geq0}\) are nonnegative supermartingales starting at one.
+Consequently,
+\[
+ \Pp\!\left(\sup_{t\geq0}E_t^A\geq 1/\beta\right)\leq\beta .
+\]
+\end{proposition}
+
+\begin{proof}
+Because \(D_t\in[-1,1]\), conditional Hoeffding's lemma gives
+\[
+\E\!\left[
+ e^{-\lambda(D_t-\E[D_t\mid\F_{t-1}])}
+ \,\middle|\,\F_{t-1}\right]
+\leq e^{\lambda^2/2}.
+\]
+The null implies
+\(-\lambda\E[D_t\mid\F_{t-1}]\leq0\), hence
+\[
+\E[e^{-\lambda D_t-\lambda^2/2}\mid\F_{t-1}]\leq1.
+\]
+Multiplication by the nonnegative, predictable \(E_{t-1}^\lambda\)
+establishes the supermartingale property.  A fixed convex mixture preserves
+it, and Ville's inequality yields the crossing bound.
+\end{proof}
+
+\begin{corollary}[No same-slot audit leakage]
+If the reserve-one switch is made only after \(E_t^A\) crosses \(1/\beta\),
+then \(D_t\) cannot affect the acquisition mode or action used to construct
+\(\ell_{V,t}\) and \(\ell_{X,t}\).  The earliest affected mode is that of slot
+\(t+1\).
+\end{corollary}
+
+\section{Coupling to the mismatch gate}
+
+Let \(A_M\) be the event that the mismatch gate crosses its threshold and
+\(A_A\) the event that the actionability gate crosses after it is started.
+The deployed policy differs from pure VoI only on \(A_M\cap A_A\).
+
+\begin{corollary}[False policy-deviation probability]
+Suppose the mismatch e-process is valid at level \(\alpha\), and the
+predictable non-benefit null holds after any mismatch stopping time.  Then
+\[
+ \Pp(\text{EpiSync-D ever switches from pure VoI})
+ =\Pp(A_M\cap A_A)
+ \leq \min\{\alpha,\beta\}.
+\]
+\end{corollary}
+
+\begin{proof}
+The event is a subset of \(A_M\), so its probability is at most \(\alpha\).
+Conditional on the filtration at the mismatch stopping time, the
+actionability mixture starts at one and Proposition~1 applies, giving the
+bound \(\beta\).  Taking expectations and combining the two bounds proves the
+claim.
+\end{proof}
+
+\begin{corollary}[Finite-horizon null regret bound]
+If one-slot decision regret is bounded by \(L_{\max}\) over a horizon \(T\),
+then under both nulls
+\[
+ \E\!\left[
+ R_T(\text{EpiSync-D})-R_T(V)
+ \right]
+ \leq T L_{\max}\min\{\alpha,\beta\}.
+\]
+\end{corollary}
+
+\paragraph{Boundary of the result.}
+The theory controls false switching; it does not guarantee that reserve-one is
+beneficial after a real mismatch, nor that the second gate has useful power in
+a finite horizon.  Such actionability and power claims require the locked
+paired experiments.  If those experiments fail, the mechanism must remain a
+negative development result rather than a contribution of the main paper.
+
+\end{document}

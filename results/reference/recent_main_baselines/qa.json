@@ -1,0 +1,48 @@
+{
+  "status": "pass",
+  "smoke": false,
+  "extension_rows": 600,
+  "expected_extension_rows": 600,
+  "combined_rows": 1560,
+  "methods": [
+    "aif_efe_proxy",
+    "decision_flip",
+    "episync_adaptive",
+    "episync_egate",
+    "episync_voi",
+    "go_ra_marginal",
+    "information_gain",
+    "max_twin_deviation",
+    "max_uncertainty",
+    "periodic_refresh",
+    "qkl_gate",
+    "round_robin",
+    "sac_common_task"
+  ],
+  "seeds_per_cell": [
+    20
+  ],
+  "target_replay_max_abs_error": 0.0,
+  "adapter_invariants": {
+    "go_ra_query_set_ignores_current_unseen_reports": true,
+    "go_ra_budget_one_matches_one_item_marginal_voi": true,
+    "go_ra_unique_queries": true,
+    "go_ra_example_order": [
+      0,
+      1,
+      4
+    ]
+  },
+  "cross_runner_identity": {
+    "metrics": {
+      "decision_regret": 0.0,
+      "post_shift_regret": 0.0,
+      "state_mse": 0.0,
+      "score_mse": 0.0,
+      "exact_action_agreement": 0.0
+    },
+    "max_abs_error": 0.0,
+    "pass": true
+  },
+  "errors": []
+}

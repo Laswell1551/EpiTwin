@@ -1,0 +1,36 @@
+{
+  "experiment": "TNSM variable-overhead trace-driven queue benchmark",
+  "smoke": false,
+  "methods": [
+    "round_robin",
+    "max_uncertainty",
+    "efe_proxy",
+    "voi_only",
+    "episync_egate",
+    "ttint_tau2",
+    "ttint_tau4",
+    "ttint_tau8",
+    "ttint_tau12",
+    "periodic_2",
+    "periodic_4",
+    "periodic_8",
+    "periodic_16",
+    "periodic_32"
+  ],
+  "scenarios": [
+    "nominal",
+    "load_interference_shift"
+  ],
+  "seeds": 20,
+  "seed_base": 12500000,
+  "horizon": 2000,
+  "burn_in": 200,
+  "bundle_bytes_accounting": 64,
+  "bundle_bytes_status": "common accounting assumption, not wire capture",
+  "adapter_boundary": {
+    "ttint": "deterministic age-threshold adapter, not native TT-INT",
+    "periodic": "fixed update-timing adapter, not native AIDITA"
+  },
+  "source_script_sha256": "67d4219c09673e8022c664aa632542ae36e0edc356a2a2a7a01fb562fa21ab05",
+  "packet_emulator_sha256": "3d85b4ad20b96630447f7deaadba78c3eecc17e69059bd2ac4044499da1ea501"
+}

@@ -1,0 +1,75 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments and packaging
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated experiment artifacts
+artifacts/smoke/
+artifacts/generated/
+data/generated/
+results/generated/
+results/**/runs_smoke.csv
+.env
+.env.*
+external_baselines/
+results/**/summary_smoke.csv
+results/**/paired_tests_smoke.csv
+results/**/qa_smoke.json
+figures/generated/
+
+# Frozen reference smoke outputs are deliberate, immutable audit fixtures.
+!results/reference/**/runs_smoke.csv
+!results/reference/**/summary_smoke.csv
+!results/reference/**/paired_tests_smoke.csv
+!results/reference/**/qa_smoke.json
+
+# External or potentially sensitive inputs
+external/
+baseline_runs/
+data/raw/
+data/external/
+*.pcap
+*.pcapng
+*.zip
+*.tar
+*.tar.gz
+
+# Large learned artifacts
+*.pt
+*.pth
+*.joblib
+*.npz
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz

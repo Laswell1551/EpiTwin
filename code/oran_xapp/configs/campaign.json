@@ -1,0 +1,52 @@
+{
+  "epoch_ms": 1000,
+  "granularity_ms": 1000,
+  "kpm_report_style": 5,
+  "kpm_ran_function_id": 2,
+  "rc_ran_function_id": 3,
+  "plmn": "00101",
+  "entity_ids": [0, 1, 2, 3, 4, 5],
+  "slice_by_entity": {
+    "0": {"sst": 1, "sd": 1},
+    "1": {"sst": 1, "sd": 1},
+    "2": {"sst": 1, "sd": 2},
+    "3": {"sst": 1, "sd": 2},
+    "4": {"sst": 1, "sd": 3},
+    "5": {"sst": 1, "sd": 3}
+  },
+  "query_budget": 3,
+  "selected_for_high_quota": 2,
+  "minimum_prb_ratio": 10,
+  "low_maximum_prb_ratio": 30,
+  "high_maximum_prb_ratio": 70,
+  "dedicated_prb_ratio": 100,
+  "metrics": [
+    "DRB.UEThpDl",
+    "DRB.RlcPacketDropRateDl",
+    "DRB.RlcSduTransmittedVolumeDL"
+  ],
+  "score_weights": [0.45, -0.35, 0.20],
+  "normalization": {
+    "status": "phase0_only",
+    "reason": "centers and scales must be frozen from seed-disjoint development episodes before a primary campaign",
+    "center": {
+      "DRB.UEThpDl": 0.0,
+      "DRB.RlcPacketDropRateDl": 0.0,
+      "DRB.RlcSduTransmittedVolumeDL": 0.0
+    },
+    "scale": {
+      "DRB.UEThpDl": 1.0,
+      "DRB.RlcPacketDropRateDl": 1.0,
+      "DRB.RlcSduTransmittedVolumeDL": 1.0
+    }
+  },
+  "observation_variance": 0.08,
+  "process_variance": 0.05,
+  "gate": {
+    "enabled": false,
+    "reason": "conditional KPM thresholds must be calibrated before activation",
+    "tail_probabilities": [0.20, 0.10, 0.05, 0.02],
+    "thresholds": null
+  },
+  "audit_jsonl": "phase0_events.jsonl"
+}

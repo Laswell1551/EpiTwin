@@ -1,0 +1,14 @@
+{
+  "status": "pass",
+  "gate_rows": 840,
+  "expected_gate_rows": 840,
+  "gate_cells": 42,
+  "seeds_per_gate_cell": [
+    20
+  ],
+  "kg_instances": 2400,
+  "rho_zero_max_identity_error": 0.0,
+  "null_replicates_per_scenario": 2000,
+  "nan_gate_regret": 0,
+  "errors": []
+}

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the software and the associated manuscript."
+title: "EpiTwin: Structurally Eligible Decision-Centric Synchronization for Closed-Loop Network Management"
+type: software
+version: 0.1.0
+date-released: 2026-08-29
+repository-code: "https://github.com/Laswell1551/EpiTwin"
+authors:
+  - family-names: Lin
+    given-names: Jiaqi
+    email: 2024010132@bupt.edu.cn
+    affiliation: "Beijing University of Posts and Telecommunications"
+  - family-names: Yan
+    given-names: Shi
+    email: yanshi01@bupt.edu.cn
+    affiliation: "Beijing University of Posts and Telecommunications"
+  - family-names: Peng
+    given-names: Mugen
+    email: pmg@bupt.edu.cn
+    affiliation: "Beijing University of Posts and Telecommunications"
+keywords:
+  - network digital twin
+  - telemetry synchronization
+  - value of information
+  - O-RAN
+  - anytime-valid inference
+license: "Apache-2.0"

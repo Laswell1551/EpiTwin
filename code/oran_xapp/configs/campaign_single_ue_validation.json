@@ -1,0 +1,69 @@
+{
+  "epoch_ms": 1000,
+  "granularity_ms": 1000,
+  "kpm_report_style": 2,
+  "kpm_ran_function_id": 2,
+  "rc_ran_function_id": 3,
+  "plmn": "00101",
+  "entity_ids": [
+    0
+  ],
+  "slice_by_entity": {
+    "0": {
+      "sst": 1,
+      "sd": 1
+    }
+  },
+  "query_budget": 1,
+  "selected_for_high_quota": 1,
+  "minimum_prb_ratio": 10,
+  "low_maximum_prb_ratio": 30,
+  "high_maximum_prb_ratio": 70,
+  "dedicated_prb_ratio": 100,
+  "metrics": [
+    "DRB.UEThpDl",
+    "RRU.PrbUsedDl",
+    "DRB.RlcSduTransmittedVolumeDL"
+  ],
+  "score_weights": [
+    0.45,
+    0.35,
+    -0.2
+  ],
+  "normalization": {
+    "status": "frozen",
+    "estimator": "median_and_iqr_over_1.349",
+    "center": {
+      "DRB.UEThpDl": 497.0,
+      "RRU.PrbUsedDl": 0.0,
+      "DRB.RlcSduTransmittedVolumeDL": 492.5
+    },
+    "scale": {
+      "DRB.UEThpDl": 1563.9362490733877,
+      "RRU.PrbUsedDl": 2.2238695329873983,
+      "DRB.RlcSduTransmittedVolumeDL": 1558.7472201630837
+    },
+    "counts": {
+      "DRB.UEThpDl": 104,
+      "RRU.PrbUsedDl": 104,
+      "DRB.RlcSduTransmittedVolumeDL": 104
+    },
+    "development_sha256": {
+      "results\\oran_xapp\\phase0_20260724T172509Z\\phase0_events.jsonl": "2bf84d455d29c91270270da1fbd54e41f1b84a74abe41cac4001807db79c700f"
+    }
+  },
+  "observation_variance": 0.08,
+  "process_variance": 0.05,
+  "gate": {
+    "enabled": false,
+    "reason": "protocol-only repair; no performance gate is activated",
+    "tail_probabilities": [
+      0.2,
+      0.1,
+      0.05,
+      0.02
+    ],
+    "thresholds": null
+  },
+  "audit_jsonl": "primary_events.jsonl"
+}

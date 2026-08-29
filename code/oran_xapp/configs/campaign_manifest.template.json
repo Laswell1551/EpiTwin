@@ -1,0 +1,12 @@
+{
+  "required_methods": [
+    "equal_quota",
+    "round_robin",
+    "max_uncertainty",
+    "episync_voi",
+    "episync_egate"
+  ],
+  "required_paired_seeds": 20,
+  "byte_tolerance": 0.02,
+  "runs": []
+}

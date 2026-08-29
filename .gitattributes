@@ -1,0 +1,30 @@
+# Preserve byte-for-byte source and frozen-evidence hashes across platforms.
+# The diff attributes retain readable Git/GitHub reviews without EOL rewriting.
+* -text
+
+*.cc diff
+*.cff diff
+*.csv diff
+*.in diff
+*.json diff
+*.lock diff
+*.m diff
+*.md diff
+*.patch diff
+*.ps1 diff
+*.py diff
+*.sha256 diff
+*.sh diff
+*.tex diff
+*.toml diff
+*.txt diff
+*.yaml diff
+*.yml diff
+.gitattributes diff
+.gitignore diff
+LICENSE diff
+VERSION diff
+
+*.pdf -diff
+*.png -diff
+*.svg diff

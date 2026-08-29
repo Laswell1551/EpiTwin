@@ -1,0 +1,35 @@
+{
+  "purpose": "Recent common-task extension of the equal-budget baseline family",
+  "elapsed_seconds": 14.559351682662964,
+  "scenarios": [
+    "stationary",
+    "shift"
+  ],
+  "budgets": [
+    2,
+    3,
+    4
+  ],
+  "seed_range": [
+    12300000,
+    12300002
+  ],
+  "workers": 4,
+  "adapter_boundaries": {
+    "go_ra_marginal": "TWC 2024 small-payload expected marginal information-utility knapsack; equal unit costs reduce to one slot-start top-B order",
+    "aif_efe_proxy": "common-task equal-weight pragmatic/epistemic EFE proxy, not the native ActiveDT system",
+    "decision_flip": "SenseCFN-inspired objective-level decision-change probability; no source-side current deviation",
+    "sac_common_task": "frozen TVT 2025 mechanism adaptation; native semantic, power, and compute actions omitted; no evaluation-time training"
+  },
+  "sources": {
+    "go_ra": "10.1109/TWC.2024.3432918",
+    "sac": "10.1109/TVT.2025.3548844"
+  },
+  "sha256": {
+    "runner": "bcd13049f7605d07e30384c5f09d02c0608589022ddfff5d2335de5f5495c98d",
+    "simulator": "76af39ae9adcd7b3c759e564b27dcf750ba4cecd332cf97c2051fd0cf971ef1e",
+    "sac_harness": "921659d9d382288953b0c4921e007a85381fb13d733e9cabc478fa1bda7f8d26",
+    "sac_policy": "79799bdaf62c153023d0a879ec70c33034d17dd1fb2ca6531647cd4277fbcce2",
+    "locked_base_runs": "a0bc62776bb04023990743d250049ed828dadd15ac927b5da786f5b4c4d35af4"
+  }
+}

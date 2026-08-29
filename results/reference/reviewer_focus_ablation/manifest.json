@@ -1,0 +1,109 @@
+{
+  "purpose": "reviewer-requested KG positioning and gate sensitivity",
+  "seeds": [
+    9500000,
+    9500019
+  ],
+  "gate_variants": [
+    {
+      "name": "locked",
+      "rho_grid": [
+        1.02,
+        1.05,
+        1.1,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "horizon_multiplier": 1.0,
+      "exploration_mode": "max_uncertainty"
+    },
+    {
+      "name": "grid_sparse",
+      "rho_grid": [
+        1.05,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "horizon_multiplier": 1.0,
+      "exploration_mode": "max_uncertainty"
+    },
+    {
+      "name": "grid_dense",
+      "rho_grid": [
+        1.01,
+        1.02,
+        1.03,
+        1.05,
+        1.08,
+        1.1,
+        1.2,
+        1.35,
+        1.5,
+        2.0,
+        3.0
+      ],
+      "horizon_multiplier": 1.0,
+      "exploration_mode": "max_uncertainty"
+    },
+    {
+      "name": "horizon_2x",
+      "rho_grid": [
+        1.02,
+        1.05,
+        1.1,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "horizon_multiplier": 2.0,
+      "exploration_mode": "max_uncertainty"
+    },
+    {
+      "name": "horizon_4x",
+      "rho_grid": [
+        1.02,
+        1.05,
+        1.1,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "horizon_multiplier": 4.0,
+      "exploration_mode": "max_uncertainty"
+    },
+    {
+      "name": "response_information_gain",
+      "rho_grid": [
+        1.02,
+        1.05,
+        1.1,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "horizon_multiplier": 1.0,
+      "exploration_mode": "information_gain"
+    },
+    {
+      "name": "response_inflated_boundary",
+      "rho_grid": [
+        1.02,
+        1.05,
+        1.1,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "horizon_multiplier": 1.0,
+      "exploration_mode": "inflated_boundary"
+    }
+  ],
+  "workers": 8,
+  "source_hashes": {
+    "runner": "00b19423d9f01efddcb59e62e729c92b68bf181c581f28d5906887343a662f32",
+    "controlled_environment": "d4b565367371a8cd3e56b0b451c963d57db507b391f3835719e019a895b0d3ce",
+    "e_gate": "9c6da312f84fd85628d54cbf535b8263cc5748fb59797cefd4d046912d8b3149"
+  }
+}

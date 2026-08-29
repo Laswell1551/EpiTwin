@@ -1,0 +1,47 @@
+{
+  "experiment": "EpiTwin-CR structural causal-reachability confirmatory",
+  "evidence_boundary": "fresh 20-seed confirmatory evaluation on retained tasks; not native multi-UE O-RAN performance",
+  "preregistration": "research\\EpiTwin_CAUSAL_REACHABILITY_FINAL_PREREG.md",
+  "methods": [
+    "voi_only",
+    "egate",
+    "fixed",
+    "efe",
+    "round_robin",
+    "causal"
+  ],
+  "causal_edges": {
+    "controlled": 2,
+    "packet": 1,
+    "ran": 0
+  },
+  "final_seeds": {
+    "controlled": [
+      14200000,
+      14200019
+    ],
+    "ran_seed_bases": {
+      "throughput_opportunity": 14300000,
+      "service_urgency": 14310000
+    },
+    "packet_seed_bases": {
+      "nominal": 14400000,
+      "load_interference_shift": 14410000
+    }
+  },
+  "expected_rows": {
+    "controlled": 720,
+    "ran": 240,
+    "packet": 240
+  },
+  "source_hashes": {
+    "runner": "1b5661b0cc923603683122de8a22113e20d5c183633fc4008f2efdeade8ae70d",
+    "preregistration": "23f00619376e41cc7bb36701a82275455c90a66a6be5fc745138131444891ffb",
+    "development_runner": "61e204efdbb32e3fdfa26c889c6ae5d38ed920b1f343196fc613a9fd691427fb",
+    "mismatch_gate": "9c6da312f84fd85628d54cbf535b8263cc5748fb59797cefd4d046912d8b3149",
+    "controlled": "a5e66b139b3f55c4146c244d8c43617d8b6eeb8e5eef79ff78f048617694845b",
+    "ran": "7489891be5e0a381fbfafdc73f926612ed35235f95f44da1a09fe219f9904b99",
+    "packet": "3d85b4ad20b96630447f7deaadba78c3eecc17e69059bd2ac4044499da1ea501"
+  },
+  "final_promotion_pass": true
+}

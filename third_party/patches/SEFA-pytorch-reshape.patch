@@ -1,0 +1,16 @@
+Compatibility patch applied to upstream SEFA revision 3af8da2.
+
+File: models/sefa.py
+
+Reason:
+Recent PyTorch versions may return a non-contiguous tensor from torch.einsum.
+The upstream call to Tensor.view() then raises a RuntimeError. Tensor.reshape()
+has the same intended output shape and supports non-contiguous input.
+
+Diff:
+
+- return torch.einsum("boi,xbi->xbo", self.weight, x).view(batchsize, -1) + self.bias
++ return torch.einsum("boi,xbi->xbo", self.weight, x).reshape(batchsize, -1) + self.bias
+
+Classification: mechanical runtime-compatibility patch; no objective,
+architecture, dataset, acquisition policy, or hyperparameter change.

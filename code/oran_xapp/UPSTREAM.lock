@@ -1,0 +1,7 @@
+repository=https://github.com/srsran/oran-sc-ric.git
+revision=621ade26251f69a4ad079ba98bb708d8e5aeeb98
+retrieved=2026-07-21
+purpose=official O-RAN SC RIC and Python E2SM-KPM/E2SM-RC xApp framework
+local_patch_1=xApps/python/lib/e2sm_rc_module.py exposes PLMN/SST/SD for RC Style-2 Action-6
+local_patch_2=xApps/python/lib/xAppBase.py exposes RIC Control ACK/FAILURE callbacks
+paper_evidence_requires=decoded PCAP verification against this patched worktree

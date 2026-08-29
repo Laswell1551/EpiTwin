@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epitwin-research"
+version = "0.1.0"
+description = "Research artifact for structurally eligible decision-centric network-twin synchronization"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+  {name = "Jiaqi Lin", email = "2024010132@bupt.cn"},
+  {name = "Shi Yan", email = "yanshi01@bupt.edu.cn"},
+  {name = "Mugen Peng", email = "pmg@bupt.edu.cn"},
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<4",
+  "scipy>=1.13,<2",
+  "matplotlib>=3.9,<4",
+  "Pillow>=10.3,<13",
+  "tabulate>=0.9,<1",
+]
+
+[project.urls]
+Homepage = "https://github.com/Laswell1551/EpiTwin"
+Repository = "https://github.com/Laswell1551/EpiTwin.git"
+Issues = "https://github.com/Laswell1551/EpiTwin/issues"
+Documentation = "https://github.com/Laswell1551/EpiTwin#readme"
+
+[project.optional-dependencies]
+ml = [
+  "scikit-learn>=1.5,<2",
+  "joblib>=1.4,<2",
+  "torch>=2.3,<3",
+]
+dev = [
+  "pytest>=8.2,<10",
+  "ruff>=0.6,<1",
+  "build>=1.2,<2",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["epitwin*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "experiments", "code/oran_xapp"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+exclude = ["external", "baseline_runs", "results/reference"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

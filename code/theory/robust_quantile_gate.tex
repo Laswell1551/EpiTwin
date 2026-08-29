@@ -1,0 +1,114 @@
+\documentclass[10pt,conference,letterpaper]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+
+\begin{document}
+\title{EpiSync-Q: A Conditional-Quantile E-Process for Heavy-Tailed and
+Dependent Telemetry}
+\author{Internal theory note}
+\maketitle
+
+\section{Predictable Tail Events}
+
+Telemetry reports are indexed by arrival order.  Before report $n$ is
+revealed, the controller chooses an identity $I_n$ and constructs a scalar
+anomaly score $D_n$ and thresholds $q_{n,j}$ for tail levels
+$p_j\in(0,1)$.  Both $I_n$ and $q_{n,j}$ are
+$\F_{n-1}$-measurable.  The robust null is the conditional-coverage envelope
+\begin{equation}
+ \Pp(D_n>q_{n,j}\mid\F_{n-1},I_n)\le p_j,
+ \qquad j=1,\ldots,J.                         \label{eq:coverage}
+\end{equation}
+It permits arbitrary marginal tails, heteroskedasticity, cross-feature
+dependence, and temporal dependence.  Those structures must be represented in
+the predictable conditional threshold; a marginal quantile substituted for a
+conditional one does not satisfy \eqref{eq:coverage} in general.
+
+Let $X_{n,j}=\mathbf 1\{D_n>q_{n,j}\}$.  For a fixed alternative
+$\theta>p_j$, define
+\begin{equation}
+ L_{n,j,\theta}
+ =\left(\frac{\theta}{p_j}\right)^{X_{n,j}}
+  \left(\frac{1-\theta}{1-p_j}\right)^{1-X_{n,j}}. \label{eq:factor}
+\end{equation}
+
+\begin{proposition}[Heavy-tail-safe conditional e-variable]
+Under \eqref{eq:coverage},
+$\E[L_{n,j,\theta}\mid\F_{n-1}]\le1$ for every $\theta>p_j$.
+The conclusion requires neither independence nor a finite moment of $D_n$.
+\end{proposition}
+\begin{proof}
+Write $r_n=\Pp(X_{n,j}=1\mid\F_{n-1},I_n)\le p_j$.  Conditional on the
+predictable identity,
+\begin{align}
+ \E[L_{n,j,\theta}\mid\F_{n-1},I_n]
+ &=r_n\frac{\theta}{p_j}
+ +(1-r_n)\frac{1-\theta}{1-p_j}.
+\end{align}
+The expression is affine and increasing in $r_n$ because $\theta>p_j$.
+Its maximum over $r_n\le p_j$ is attained at $r_n=p_j$ and equals one.
+Taking the conditional expectation over the predictable choice of $I_n$
+preserves the inequality.
+\end{proof}
+
+\section{Change-Point Mixture}
+
+Fix a monitoring horizon $N$, alternatives $\Theta_j\subset(p_j,1)$, and
+weights $w_{j,\theta,k}\ge0$ summing to at most one over tail level,
+alternative, and candidate change point $k\in\{1,\ldots,N\}$.  Define
+\begin{equation}
+ E_n=1-\sum_{k\le n,j,\theta}w_{j,\theta,k}
+ +\sum_{k\le n,j,\theta}w_{j,\theta,k}
+       \prod_{r=k}^{n}L_{r,j,\theta}.          \label{eq:mixture}
+\end{equation}
+The first term is unused future change-point mass.  The implementation uses
+uniform weights over $k$, $j$, and all feasible alternatives.
+
+\begin{theorem}[Complete-run robust false-alarm control]
+Suppose a calibration event $\mathcal C$ guarantees
+\eqref{eq:coverage} simultaneously for every monitored report and tail level,
+with $\Pp(\mathcal C^c)\le\delta$.  Then the alarm
+$\tau=\inf\{n\le N:E_n\ge1/\alpha\}$ satisfies
+\begin{equation}
+ \Pp(\tau\le N)\le\alpha+\delta.              \label{eq:bound}
+\end{equation}
+\end{theorem}
+\begin{proof}
+On $\mathcal C$, every product in \eqref{eq:mixture} is a nonnegative
+supermartingale starting from one.  A convex mixture plus unused unit mass is
+again a nonnegative supermartingale with $E_0=1$.  Ville's inequality gives
+$\Pp(\sup_{n\le N}E_n\ge1/\alpha\mid\mathcal C)\le\alpha$.
+A union bound with $\mathcal C^c$ proves \eqref{eq:bound}.
+\end{proof}
+
+\section{Instantiations and Scope}
+
+A useful multivariate score is the maximum absolute standardized residual,
+\begin{equation}
+ D_n=\max_{\ell\le d}|R_{n,\ell}|,
+\end{equation}
+with query- and history-dependent conditional quantiles.  Multiple upper,
+lower, and two-sided scores may be mixed to detect directional, scale, and tail
+changes.  For AR or GARCH telemetry, lagged reports, previous control actions,
+and the predicted conditional scale enter $\F_{n-1}$ and hence the threshold.
+
+Heavy-tail robustness comes from reducing an unbounded residual to a bounded
+tail event before forming an e-variable.  Merely clipping a Gaussian
+likelihood ratio does not establish \eqref{eq:bound}.  Temporal robustness is
+also conditional rather than universal: if an AR sequence is evaluated using
+only a marginal quantile, \eqref{eq:coverage} can fail even though its marginal
+histogram looks calibrated.
+
+In practice, a conditional quantile model is trained on development episodes,
+frozen, and audited on seed-disjoint calibration episodes.  A formal value of
+$\delta$ requires a simultaneous certificate for the conditional-coverage
+envelope; empirical average coverage alone is not such a certificate.  The
+stress experiments therefore separate exact-DGP conditional thresholds,
+which test the theorem, from deliberately misspecified thresholds, which map
+its failure boundary.
+
+\end{document}

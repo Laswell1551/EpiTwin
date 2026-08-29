@@ -1,0 +1,10 @@
+# EpiTwin third-party revision lock v1
+# id|url|revision|license|vendor
+aaco|https://github.com/lupalab/aaco.git|3b2316661651699d11e904e9c5911c175e8b2fdc|NOASSERTION|no
+activeDT|https://github.com/MatteoTorzy/activeDT.git|2da9bee8f76fa6740c04379a3ef0b84b9ba452d0|MIT|no
+age-aware-remote-mdp|https://github.com/AiminLi-Hi/Age-Aware-Remote-MDP.git|5ac287edfd7c755948fcae7f4b7cf45cb6460d3d|MIT|no
+costrl|https://github.com/leao1995/CostRL.git|1ccbebf50660d4b5167b22b962c8729907bcfe64|NOASSERTION|no
+multiagent-active-inference|https://github.com/FrancescoMaria28/Active_Inference_pymdp.git|ef3719a607fa0c6726a13fe9093c2843d22d7c3b|NOASSERTION|no
+oran-sc-ric|https://github.com/srsran/oran-sc-ric.git|621ade26251f69a4ad079ba98bb708d8e5aeeb98|Mixed: AGPLv3 default; file-specific Apache-2.0 and O-RAN Adopter terms|no
+sefa|https://github.com/a-norcliffe/SEFA.git|3af8da2c9212c294fc7fedad27bc31045db7607a|MIT|no
+xai-rank|https://github.com/vkola-lab/icml2025.git|d08f39ae7a50c0dd2bc6d9113d9a124b1cec085e|MIT|no

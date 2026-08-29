@@ -1,0 +1,10 @@
+{
+  "status": "pass",
+  "rows": 560,
+  "expected_rows": 560,
+  "cells": 28,
+  "seeds_per_cell": [
+    20
+  ],
+  "nan_primary_metrics": 0
+}

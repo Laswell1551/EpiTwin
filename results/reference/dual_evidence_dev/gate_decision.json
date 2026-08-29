@@ -1,0 +1,58 @@
+{
+  "promotion_pass": false,
+  "gates": {
+    "G1_integrity": {
+      "pass": true,
+      "observed_rows": {
+        "controlled": 180,
+        "ran": 60,
+        "packet": 60
+      },
+      "expected_rows": {
+        "controlled": 180,
+        "ran": 60,
+        "packet": 60
+      },
+      "unique_keys": true,
+      "audit_delay_violations": 0
+    },
+    "G2_null_identity": {
+      "pass": true,
+      "eligible_no_mismatch_alarm_pairs": 15
+    },
+    "G3_controlled_usefulness": {
+      "pass": false,
+      "voi_minus_dual": {
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0
+      },
+      "egate_minus_dual": {
+        "2": -0.04670258700361374,
+        "3": -0.0480845986190495,
+        "4": -0.055177953812623005
+      }
+    },
+    "G4_ran_harm_avoidance": {
+      "pass": true,
+      "voi_minus_dual": {
+        "throughput_opportunity": 0.0,
+        "service_urgency": 0.0
+      },
+      "actionability_alarms": 0
+    },
+    "G5_packet_benefit_retention": {
+      "pass": false,
+      "pure_minus_dual": 0.0,
+      "pure_minus_egate": 6.188555555555555,
+      "dual_mean": 30.623,
+      "egate_mean": 24.434444444444445
+    },
+    "G6_actionability_separation": {
+      "pass": false,
+      "controlled_shift_alarms": 0,
+      "packet_shift_alarms": 0,
+      "ran_alarms": 0
+    }
+  }
+}

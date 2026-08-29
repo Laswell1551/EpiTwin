@@ -1,0 +1,98 @@
+schema_version: 1
+audit_date: "2026-08-05"
+policy:
+  vendor_third_party_source: false
+  release_contains_upstream_source: false
+  unknown_license_value: NOASSERTION
+
+components:
+  - id: aaco
+    name: Acquisition Conditioned Oracle (AACO)
+    checkout_name: aaco
+    url: https://github.com/lupalab/aaco.git
+    revision: 3b2316661651699d11e904e9c5911c175e8b2fdc
+    license: NOASSERTION
+    license_evidence: >-
+      No LICENSE, LICENCE, COPYING, NOTICE, or explicit license declaration was
+      found in the locally audited checkout at the locked revision.
+    vendor: false
+    patches: []
+
+  - id: activeDT
+    name: ActiveDT
+    checkout_name: activeDT
+    url: https://github.com/MatteoTorzy/activeDT.git
+    revision: 2da9bee8f76fa6740c04379a3ef0b84b9ba452d0
+    license: MIT
+    license_evidence: "Top-level LICENSE; SHA-256 3f9ed22a12d870a9f2eb6f81fa7cddc31ddf607b001b42b481352344165d25b7"
+    vendor: false
+    patches: []
+
+  - id: age-aware-remote-mdp
+    name: Age-Aware Remote MDP
+    checkout_name: Age-Aware-Remote-MDP
+    url: https://github.com/AiminLi-Hi/Age-Aware-Remote-MDP.git
+    revision: 5ac287edfd7c755948fcae7f4b7cf45cb6460d3d
+    license: MIT
+    license_evidence: "Top-level LICENSE; SHA-256 fc59d2f52e822abb5c8c409212129076a6caad16b10ba49c6f2206765a09ae00"
+    vendor: false
+    patches: []
+
+  - id: costrl
+    name: CostRL / Active-Acquisition POMDP
+    checkout_name: CostRL_AAPOMDP
+    url: https://github.com/leao1995/CostRL.git
+    revision: 1ccbebf50660d4b5167b22b962c8729907bcfe64
+    license: NOASSERTION
+    license_evidence: >-
+      No LICENSE, LICENCE, COPYING, NOTICE, or explicit license declaration was
+      found in the locally audited checkout at the locked revision.
+    vendor: false
+    patches: []
+
+  - id: multiagent-active-inference
+    name: Multi-Agent Active Inference
+    checkout_name: multiagent_active_inference
+    url: https://github.com/FrancescoMaria28/Active_Inference_pymdp.git
+    revision: ef3719a607fa0c6726a13fe9093c2843d22d7c3b
+    license: NOASSERTION
+    license_evidence: >-
+      No LICENSE, LICENCE, COPYING, NOTICE, or explicit license declaration was
+      found in the locally audited checkout at the locked revision.
+    vendor: false
+    patches: []
+
+  - id: oran-sc-ric
+    name: srsRAN O-RAN SC RIC integration
+    checkout_name: oran-sc-ric
+    url: https://github.com/srsran/oran-sc-ric.git
+    revision: 621ade26251f69a4ad079ba98bb708d8e5aeeb98
+    license: "Mixed: AGPLv3 default; file-specific Apache-2.0 and O-RAN Adopter terms"
+    license_evidence: >-
+      The top-level LICENSE contains GNU AGPL version 3. The upstream COPYRIGHT
+      manifest identifies file-specific Apache License 2.0 and O-RAN Adopter
+      License Agreement material.
+    vendor: false
+    patches:
+      - patches/oran-sc-ric-epitwin-compat.patch
+
+  - id: sefa
+    name: Stochastic Encodings for Active Feature Acquisition (SEFA)
+    checkout_name: SEFA
+    url: https://github.com/a-norcliffe/SEFA.git
+    revision: 3af8da2c9212c294fc7fedad27bc31045db7607a
+    license: MIT
+    license_evidence: "Top-level LICENSE; SHA-256 3f36947d42844f817eadce647d35de2bcb2442e1efc11e07917f962e680a26ed"
+    vendor: false
+    patches:
+      - patches/SEFA-pytorch-reshape.patch
+
+  - id: xai-rank
+    name: Explainability-driven Active Feature Acquisition / XAI-Rank
+    checkout_name: xai_rank_aqa
+    url: https://github.com/vkola-lab/icml2025.git
+    revision: d08f39ae7a50c0dd2bc6d9113d9a124b1cec085e
+    license: MIT
+    license_evidence: "Top-level LICENSE; SHA-256 2208a82c9dff1122b752f4648b40e6cb0d3804c98c8b8d820f9779dce8bac654"
+    vendor: false
+    patches: []

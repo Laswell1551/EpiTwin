@@ -1,0 +1,81 @@
+diff --git a/xApps/python/lib/e2sm_rc_module.py b/xApps/python/lib/e2sm_rc_module.py
+index bd9b8e2..1216f84 100644
+--- a/xApps/python/lib/e2sm_rc_module.py
++++ b/xApps/python/lib/e2sm_rc_module.py
+@@ -118,10 +118,28 @@ class e2sm_rc_module(object):
+         payload = self._build_ric_control_request(control_header, control_msg, 1)
+         self.parent.rmr_send(e2_node_id, payload, 12040, retries=1)
+ 
+-    def send_control_request_style_2_action_6(self, e2_node_id, ue_id, min_prb_ratio, max_prb_ratio, dedicated_prb_ratio, ack_request=1):
+-        plmn_string = "00101"
+-        sst = 1
+-        sd = 1
++    def send_control_request_style_2_action_6(
++        self,
++        e2_node_id,
++        ue_id,
++        min_prb_ratio,
++        max_prb_ratio,
++        dedicated_prb_ratio,
++        ack_request=1,
++        plmn_string="00101",
++        sst=1,
++        sd=1,
++    ):
++        """Send RC Style-2/Action-6 for an explicitly identified S-NSSAI.
++
++        The upstream example fixed PLMN/SST/SD to 00101/1/1.  Exposing these
++        fields is necessary for an auditable multi-slice campaign while the
++        defaults preserve compatibility with the example xApps.
++        """
++        if not isinstance(sst, int) or not 0 <= sst <= 0xFF:
++            raise ValueError("sst must be an integer in [0, 255]")
++        if not isinstance(sd, int) or not 0 <= sd <= 0xFFFFFF:
++            raise ValueError("sd must be an integer in [0, 16777215]")
+ 
+         # PLMN encoding
+         PLMN = plmn_string_to_bcd(plmn_string)
+diff --git a/xApps/python/lib/xAppBase.py b/xApps/python/lib/xAppBase.py
+index 7f493a5..4b8ec6e 100644
+--- a/xApps/python/lib/xAppBase.py
++++ b/xApps/python/lib/xAppBase.py
+@@ -45,6 +45,7 @@ class xAppBase(object):
+ 
+         # helper variables
+         self.running = False
++        self.control_outcome_callback = None
+         
+         # Initialize RMR client.
+         initbind = str(self.MY_RMR_PORT).encode('utf-8')
+@@ -145,6 +146,10 @@ class xAppBase(object):
+         #print("Pre send summary: {}".format(rmr.message_summary(sbuf)))
+         sbuf = rmr.rmr_send_msg(self.rmr_client, sbuf)
+ 
++    def set_control_outcome_callback(self, callback):
++        """Register an optional callback for E2 RIC Control ACK/FAILURE."""
++        self.control_outcome_callback = callback
++
+     def _run(self):
+         while self.running:
+             try:
+@@ -182,8 +187,20 @@ class xAppBase(object):
+                         pass
+                 if (summary['message type'] == 12041):
+                     print("Received RIC_CONTROL_ACK")
++                    if self.control_outcome_callback is not None:
++                        self.control_outcome_callback(
++                            "acknowledge",
++                            str(summary['meid'].decode('utf-8')),
++                            summary,
++                        )
+                 if (summary['message type'] == 12042):
+                     print("Received RIC_CONTROL_FAILURE")
++                    if self.control_outcome_callback is not None:
++                        self.control_outcome_callback(
++                            "failure",
++                            str(summary['meid'].decode('utf-8')),
++                            summary,
++                        )
+ 
+             rmr.rmr_free_msg(sbuf)
+ 

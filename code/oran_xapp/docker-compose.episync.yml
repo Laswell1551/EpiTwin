@@ -1,0 +1,10 @@
+services:
+  python_xapp_runner:
+    volumes:
+      - type: bind
+        source: ../../oran_xapp
+        target: /opt/episync
+        read_only: true
+      - type: bind
+        source: ../../results/oran_xapp
+        target: /opt/episync-results
