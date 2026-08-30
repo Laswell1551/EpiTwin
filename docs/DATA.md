@@ -30,6 +30,11 @@ Raw O-RAN PCAPs, gNB/UE logs, IP or MAC identifiers, Docker volumes, and ns-3
 build trees are excluded. Publish only sanitized aggregate tables after
 checking that no endpoint, subscriber, credential, or local path remains.
 
+The sanitized phase-0 count and termination-window ledger used by Fig. 9(c)
+is retained at `results/reference/oran_phase0_integrity/summary.json`. It
+contains no packet payloads, endpoints, subscriber or node identifiers, or
+local paths.
+
 ## Reference results
 
 Small CSV, JSON, and Markdown artifacts used for manuscript audit are retained

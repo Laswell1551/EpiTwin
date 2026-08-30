@@ -46,7 +46,6 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-
 def manifest_key(path: Path) -> str:
     """Return a stable repository-relative key without leaking host paths."""
 
@@ -56,6 +55,8 @@ def manifest_key(path: Path) -> str:
         return resolved.relative_to(repository).as_posix()
     except ValueError:
         return f"external/{resolved.name}"
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -74,7 +75,7 @@ def configure_transactions_style() -> None:
     mpl.rcParams.update(
         {
             "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
+            "font.sans-serif": ["Arial", "Liberation Sans"],
             "font.size": 7.6,
             "axes.labelsize": 7.8,
             "axes.titlesize": 8.8,
@@ -128,7 +129,7 @@ def save_bundle(fig: plt.Figure, out: Path, stem: str) -> dict[str, Path]:
     }
     fig.savefig(paths["pdf"])
     fig.savefig(paths["svg"])
-    fig.savefig(paths["png"], dpi=PNG_DPI)
+    fig.savefig(paths["png"], dpi=600)
     plt.close(fig)
     return paths
 
@@ -156,9 +157,10 @@ def write_manifest(
         "input_sha256": {manifest_key(path): sha256(path) for path in existing_inputs},
         "outputs_sha256": {kind: sha256(path) for kind, path in outputs.items()},
         "data_integrity": (
-            "Layout/style-only revision. Values and intervals are loaded from "
-            "frozen inputs and existing deterministic derivations; no values "
-            "are inferred, interpolated, or altered."
+            "Layout, label hierarchy, and displayed audit checks are revised. "
+            "Values, intervals, and check counts are loaded from frozen inputs "
+            "and deterministic derivations; no values are inferred, "
+            "interpolated, or altered."
         ),
     }
     (out / f"{stem}_manifest.json").write_text(
@@ -365,6 +367,12 @@ def render_fig5(root: Path, out: Path, supplement: Path) -> None:
         ax_b, cax_b, heatmap, "waste_mean", "b", "Per-slice resource waste", show_y=False
     )
     module.budget_arrow_panel(ax_c, arrows)
+    # Keep every frozen trajectory and endpoint, but reserve direct labels for
+    # the focal method, strong comparators, and the salient failure case. The
+    # two unlabeled methods remain fully visible here and named in panels a--b.
+    for annotation in list(ax_c.texts):
+        if annotation.get_text() in {"Max unc.", "RR/AoI"}:
+            annotation.remove()
     stem = "fig_tnsm_slice_service_atlas"
     outputs = save_bundle(fig, out, stem)
     write_manifest(
@@ -496,7 +504,7 @@ def render_fig6_fig7(root: Path, out: Path, supplement: Path) -> None:
             "max log-e": "log-e",
             "A / R = alarm / response": "A/R: alarms/responses",
             "Pure VoI - route regret (% of Pure VoI; positive favors route)": (
-                "Paired regret effect (% of Pure VoI)\\npositive favors route"
+                "Paired regret effect (% of Pure VoI)\npositive favors route"
             ),
             "Locked gates: all three routes fail": (
                 "Locked gates: P pass · F fail · — N/A"
@@ -675,11 +683,32 @@ def render_fig8_fig9(root: Path, out: Path, supplement: Path) -> None:
     )
     for text in ax_b.texts:
         if text.get_text() == r"$\alpha=2.5\%$":
-            text.set_text(r"Locked $\alpha=2.5\%$")
+            text.set_text(r"e-process $\alpha=2.5\%$")
             text.set_transform(ax_b.get_xaxis_transform())
             text.set_position((2.65, 0.97))
             text.set_ha("left")
             text.set_va("top")
+    alpha_values = data8.null_stress["nominal_alpha"].drop_duplicates().to_numpy(float)
+    if len(alpha_values) != 1 or not np.isclose(alpha_values[0], 0.025):
+        raise ValueError("Fig. 8 requires the locked alpha=delta=0.025 configuration.")
+    complete_run_bound_pct = 200.0 * float(alpha_values[0])
+    ax_b.axvline(
+        complete_run_bound_pct,
+        color=CHARCOAL,
+        linewidth=0.9,
+        linestyle=(0, (1.2, 1.8)),
+        zorder=1,
+    )
+    ax_b.text(
+        complete_run_bound_pct * 1.07,
+        0.80,
+        r"run bound $\alpha+\delta=5\%$",
+        transform=ax_b.get_xaxis_transform(),
+        fontsize=7.2,
+        color=CHARCOAL,
+        ha="left",
+        va="top",
+    )
     stem8 = "fig_tnsm_robustness_scaling"
     outputs8 = save_bundle(fig, out, stem8)
     write_manifest(
@@ -688,7 +717,7 @@ def render_fig8_fig9(root: Path, out: Path, supplement: Path) -> None:
         size8,
         {
             "a": "paired impairment effects",
-            "b": "complete-run null stress",
+            "b": "complete-run null stress with alpha and alpha-plus-delta references",
             "c": "locked-gate sensitivity",
         },
         data8.input_paths,
@@ -714,6 +743,83 @@ def render_fig8_fig9(root: Path, out: Path, supplement: Path) -> None:
     save_bundle(fig, supplement, "fig_tnsm_approximation_runtime_diagnostics")
 
     data9 = module.load_fig9_data(root)
+
+    def load_oran_integrity() -> tuple[pd.DataFrame, list[Path]]:
+        summary_path = (
+            root
+            / "results"
+            / "reference"
+            / "oran_phase0_integrity"
+            / "summary.json"
+        )
+        record = json.loads(summary_path.read_text(encoding="utf-8"))
+        if (
+            record.get("schema_version") != 1
+            or record.get("status") != "paper_evidence_eligible_protocol_only"
+            or not record.get("paper_evidence_eligible", False)
+            or record.get("normalization_status") != "frozen"
+        ):
+            raise ValueError("Native O-RAN summary is not paper-evidence eligible.")
+
+        topology = record["topology"]
+        if (
+            int(topology["ues_attached"]) != 1
+            or "single S-NSSAI" not in str(record["scope"])
+        ):
+            raise ValueError("Native O-RAN scope is not the locked single-UE setup.")
+
+        xapp = record["xapp_active_counts"]
+        packet_capture = record["pcap_active_counts"]
+        xapp_counts = (
+            int(xapp["kpm_indications"]),
+            int(xapp["control_requests"]),
+            int(xapp["control_acknowledgements"]),
+        )
+        packet_capture_counts = (
+            int(packet_capture["kpm_indications"]),
+            int(packet_capture["control_requests"]),
+            int(packet_capture["control_acknowledgements"]),
+        )
+        if xapp_counts != (104, 104, 104) or packet_capture_counts != xapp_counts:
+            raise ValueError("Native O-RAN active-window counts do not reconcile.")
+
+        failures = int(record["control_failures"])
+        termination = record["termination_window"]
+        termination_count = int(termination["indication_count"])
+        termination_frame = int(termination["indication_frame"])
+        if (
+            failures != 0
+            or termination_count != 1
+            or int(termination["delete_request_frame"]) != 317
+            or termination_frame != 318
+            or int(termination["delete_response_frame"]) != 319
+        ):
+            raise ValueError("Native O-RAN failure or termination-window audit failed.")
+
+        rows = pd.DataFrame(
+            [
+                {
+                    "group": "O-RAN",
+                    "check": "KPM / control / acknowledgement",
+                    "observed": "/".join(map(str, xapp_counts)),
+                },
+                {
+                    "group": "O-RAN",
+                    "check": "Active packet-capture match",
+                    "observed": "/".join(map(str, packet_capture_counts)),
+                },
+                {
+                    "group": "O-RAN",
+                    "check": "Failures / termination-window",
+                    "observed": (
+                        f"{failures} / {termination_count} (f{termination_frame})"
+                    ),
+                },
+            ]
+        )
+        return rows, [summary_path]
+
+    oran_audit, oran_input_paths = load_oran_integrity()
     module.FIG9_GROUPS = (
         ("oracle", ("oracle",), "Full-state oracle", CHARCOAL, "D"),
         ("rr", ("rr",), "Round robin", GREY_1, "s"),
@@ -728,14 +834,13 @@ def render_fig8_fig9(root: Path, out: Path, supplement: Path) -> None:
         for group, methods, _label, _color, _marker in module.FIG9_GROUPS
     }
 
-    def draw_fig9_ledger(ax: plt.Axes, audit: pd.DataFrame) -> None:
+    def draw_fig9_ledger(
+        ax: plt.Axes, audit: pd.DataFrame, oran: pd.DataFrame
+    ) -> None:
         label_map = {
             "EpiSync-E = Pure VoI trace identity": "EpiSync-E = Pure VoI",
-            "AoI = uncertainty trace identity": "AoI = uncertainty",
-            "EpiSync-E alarms": "EpiSync-E alarms",
             "Packet-count reconciliation": "Packet reconciliation",
             "Oracle zero decision regret": "Oracle zero regret",
-            "Inference scope": "Paired inference seeds",
         }
         ax.set_axis_off()
         ax.set_xlim(0.0, 1.0)
@@ -744,43 +849,53 @@ def render_fig8_fig9(root: Path, out: Path, supplement: Path) -> None:
         ax.text(
             0.0,
             1.03,
-            "Execution integrity ledger",
+            "Deployment-integrity ledger",
             fontsize=8.8,
             fontweight="semibold",
             va="bottom",
         )
-        rows = audit.reset_index(drop=True)
+        five_g_checks = [
+            "EpiSync-E = Pure VoI trace identity",
+            "Packet-count reconciliation",
+            "Oracle zero decision regret",
+        ]
+        five_g = audit.set_index("check").loc[five_g_checks].reset_index()
+        five_g.insert(0, "group", "5G-LENA")
+        rows = pd.concat(
+            [five_g[["group", "check", "observed"]], oran], ignore_index=True
+        )
         y_positions = np.linspace(0.84, 0.09, len(rows))
         for index, (y, row) in enumerate(zip(y_positions, rows.itertuples(index=False))):
             if index % 2 == 0:
                 ax.axhspan(y - 0.06, y + 0.06, color=PALE_GREY, zorder=0)
-            ax.scatter(
-                0.035,
+            if index == len(five_g):
+                ax.axhline(y + 0.075, color=LIGHT_GREY, linewidth=0.8, zorder=1)
+            group_color = BLUE if str(row.group) == "5G-LENA" else ORANGE
+            ax.text(
+                0.012,
                 y,
-                s=17,
-                facecolor=TEAL,
-                edgecolor=WHITE,
-                linewidth=0.5,
-                zorder=3,
+                str(row.group),
+                fontsize=7.2,
+                fontweight="semibold",
+                color=group_color,
+                ha="left",
+                va="center",
             )
             ax.text(
-                0.075,
+                0.205,
                 y,
                 label_map.get(str(row.check), str(row.check)),
-                fontsize=7.3,
+                fontsize=7.2,
                 ha="left",
                 va="center",
             )
             observed = str(row.observed)
-            observed = (
-                "n=5 paired" if str(row.check) == "Inference scope"
-                else observed.replace(" ", "")
-            )
+            observed = observed.replace(" ", "")
             ax.text(
                 0.975,
                 y,
                 observed,
-                fontsize=7.4,
+                fontsize=7.2,
                 fontweight="semibold",
                 ha="right",
                 va="center",
@@ -805,7 +920,7 @@ def render_fig8_fig9(root: Path, out: Path, supplement: Path) -> None:
     ax_c = fig.add_subplot(grid[1, 1])
     module.plot_fig9_hero(ax_a, data9.hero_pairs)
     module.plot_fig9_matrix(ax_b, data9.evidence_matrix)
-    draw_fig9_ledger(ax_c, data9.audit)
+    draw_fig9_ledger(ax_c, data9.audit, oran_audit)
     for text in fig.findobj(mpl.text.Text):
         if text.get_text().startswith("Small endpoints:"):
             text.set_text("")
@@ -820,11 +935,11 @@ def render_fig8_fig9(root: Path, out: Path, supplement: Path) -> None:
         {
             "a": "five paired nominal-to-mixed decision-regret trajectories",
             "b": "five-metric cross-layer evidence matrix",
-            "c": "trace identity and execution audit",
+            "c": "5G-LENA and native O-RAN deployment-integrity audit",
         },
-        data9.input_paths,
+        [*data9.input_paths, *oran_input_paths],
         outputs9,
-        "decision-regret hero beside a cross-layer matrix and execution audit",
+        "decision-regret hero beside a cross-layer matrix and deployment audit",
     )
 
 

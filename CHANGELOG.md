@@ -10,3 +10,5 @@
 - Made 5G-LENA paths configurable and corrected project-root discovery in
   integration and adapter scripts.
 - Released the project under Apache-2.0 and added canonical GitHub metadata.
+- Added the sanitized O-RAN phase-0 integrity summary and integrated its
+  protocol-only checks into the reproducible Fig. 9(c) deployment ledger.

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "run_id": "phase0_20260724T174257Z",
+  "status": "paper_evidence_eligible_protocol_only",
+  "paper_evidence_eligible": true,
+  "normalization_status": "frozen",
+  "scope": "single UE, single S-NSSAI, software-in-the-loop protocol interoperability",
+  "topology": {
+    "ues_attached": 1,
+    "sst": 1,
+    "sd": 1
+  },
+  "xapp_active_counts": {
+    "kpm_indications": 104,
+    "control_requests": 104,
+    "control_acknowledgements": 104
+  },
+  "pcap_active_counts": {
+    "kpm_indications": 104,
+    "control_requests": 104,
+    "control_acknowledgements": 104
+  },
+  "control_failures": 0,
+  "termination_window": {
+    "indication_count": 1,
+    "delete_request_frame": 317,
+    "indication_frame": 318,
+    "delete_response_frame": 319
+  },
+  "source_sha256": {
+    "qa_report.json": "6bdaac44d8d2b5337baf1c9b4f311da3890ce7d25fb2ab38949e64fd6ad7d9ec",
+    "environment_manifest.json": "adf663d331c302af33cdd1aa119a8b8ca841f7d580a3d9068deef12da0dc5fe2"
+  },
+  "limitations": [
+    "not multi-UE evidence",
+    "not a QoS-benefit comparison",
+    "not over-the-air or production evidence"
+  ]
+}
