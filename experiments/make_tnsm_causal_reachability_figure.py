@@ -234,7 +234,16 @@ def draw_route(ax: plt.Axes) -> None:
         BLUE,
     )
     add_box(ax, 0.04, 0.39, 0.43, 0.12, "Reachable\nuse EpiSync-E", "#F7E8F0", MAGENTA)
-    add_box(ax, 0.53, 0.39, 0.43, 0.12, "Zero edge\nretain Pure VoI", "#FFF0DE", ORANGE)
+    add_box(
+        ax,
+        0.53,
+        0.39,
+        0.43,
+        0.12,
+        "No declared path\nretain Pure VoI",
+        "#FFF0DE",
+        ORANGE,
+    )
 
     arrow = dict(arrowstyle="-|>", linewidth=0.9, color=CHARCOAL, mutation_scale=8)
     ax.annotate(
@@ -301,7 +310,7 @@ def draw_route(ax: plt.Axes) -> None:
     ax.text(
         0.04,
         0.015,
-        "Necessary gate only;\nreachability does not certify benefit.",
+        "Declared-path eligibility only;\nreachability does not certify benefit.",
         transform=ax.transAxes,
         fontsize=6.8,
         style="italic",

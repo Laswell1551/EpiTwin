@@ -943,7 +943,15 @@ def draw_fig7_route_band(ax: plt.Axes) -> None:
     add_box(ax, (0.02, 0.40), 0.15, 0.36, "Mismatch alarm", PALE_GREY, CHARCOAL)
     add_box(ax, (0.235, 0.34), 0.27, 0.48, "Declared path?\nT -> B -> A -> S' -> L", PALE_BLUE, BLUE, 7.2)
     add_box(ax, (0.585, 0.47), 0.17, 0.28, "Reachable\nuse EpiSync-E", PALE_MAGENTA, MAGENTA)
-    add_box(ax, (0.805, 0.47), 0.17, 0.28, "Zero edge\nretain Pure VoI", PALE_RAN, RAN_ORANGE)
+    add_box(
+        ax,
+        (0.805, 0.47),
+        0.17,
+        0.28,
+        "No declared path\nretain Pure VoI",
+        PALE_RAN,
+        RAN_ORANGE,
+    )
     arrow = dict(arrowstyle="-|>", color=CHARCOAL, linewidth=0.8, mutation_scale=8)
     ax.annotate("", xy=(0.235, 0.58), xytext=(0.17, 0.58), xycoords=ax.transAxes, arrowprops=arrow)
     ax.annotate("", xy=(0.585, 0.61), xytext=(0.505, 0.61), xycoords=ax.transAxes, arrowprops=arrow)
@@ -977,7 +985,7 @@ def draw_fig7_route_band(ax: plt.Axes) -> None:
     ax.text(
         0.985,
         0.11,
-        "Necessary gate only; reachability does not certify benefit.",
+        "Declared-path eligibility only; reachability does not certify benefit.",
         fontsize=6.8,
         style="italic",
         color=MID_GREY,

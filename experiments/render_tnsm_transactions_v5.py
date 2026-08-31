@@ -428,7 +428,14 @@ def draw_route_v5(ax: plt.Axes, module: Any) -> None:
         ax, (0.59, 0.57), 0.18, 0.28, "Reachable\nuse EpiSync-E", BLUE_PALE, BLUE, 7.4
     )
     module.add_box(
-        ax, (0.59, 0.13), 0.18, 0.28, "Zero edge\nretain Pure VoI", ORANGE_PALE, ORANGE, 7.4
+        ax,
+        (0.59, 0.13),
+        0.18,
+        0.28,
+        "No declared path\nretain Pure VoI",
+        ORANGE_PALE,
+        ORANGE,
+        7.4,
     )
     arrow = dict(arrowstyle="-|>", color=CHARCOAL, linewidth=0.85, mutation_scale=8)
     ax.annotate("", xy=(0.22, 0.53), xytext=(0.17, 0.53), xycoords=ax.transAxes, arrowprops=arrow)
@@ -461,7 +468,7 @@ def draw_route_v5(ax: plt.Axes, module: Any) -> None:
     ax.text(
         0.02,
         0.015,
-        "Necessary gate only; reachability does not certify benefit.",
+        "Declared-path eligibility only; reachability does not certify benefit.",
         fontsize=7.2,
         fontstyle="italic",
         color=GREY_2,
