@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added a typed management-graph registrar that caches
+  upstream--action--state--loss witnesses.
+- Bound runtime identifiers, schema/graph versions, component sets, operation
+  fingerprints, and active-baseline fingerprints to registered contracts.
+- Added component-wise and atomic routing with fail-closed reason codes.
+- Added a reproducible nine-case contract-conformance and mixed-component audit.
+
 ## 0.1.0 — 2026-08-29
 
 - Created a clean release tree separate from the manuscript working directory.

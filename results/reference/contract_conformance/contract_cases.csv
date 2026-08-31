@@ -1,0 +1,10 @@
+case,condition,component_order,observed_mask,contract_valid,reason_code,audit_code,expected_mask,expected_reason,pass
+valid_decomposable_mixed_paths,A1/A3 paths; A2 no path,A1/A2/A3,1/0/1,True,PARTIAL_ELIGIBILITY,MISSING_PATH:A2,1/0/1,PARTIAL_ELIGIBILITY,True
+valid_atomic_mixed_paths,A1/A3 paths; A2 no path,A1/A2/A3,0/0/0,True,ATOMIC_ABSTENTION,MISSING_PATH:A2,0/0/0,ATOMIC_ABSTENTION,True
+unknown_response_id,unregistered response identifier,A1/A2/A3,0/0/0,False,INVALID_CONTRACT,UNKNOWN_RESPONSE_ID,0/0/0,INVALID_CONTRACT,True
+schema_version_mismatch,stale controller schema,A1/A2/A3,0/0/0,False,INVALID_CONTRACT,SCHEMA_VERSION_MISMATCH,0/0/0,INVALID_CONTRACT,True
+graph_version_mismatch,stale management graph,A1/A2/A3,0/0/0,False,INVALID_CONTRACT,GRAPH_VERSION_MISMATCH,0/0/0,INVALID_CONTRACT,True
+undeclared_component,proposal adds A4,A1/A2/A4,0/0/0,False,INVALID_CONTRACT,UNDECLARED_COMPONENT,0/0/0,INVALID_CONTRACT,True
+atomic_component_omission,atomic proposal omits A3,A1/A2,0/0,False,INVALID_CONTRACT,ATOMIC_COMPONENT_SET_MISMATCH,0/0,INVALID_CONTRACT,True
+operation_fingerprint_mismatch,A1 operation differs from registration,A1/A2/A3,0/0/0,False,INVALID_CONTRACT,OPERATION_FINGERPRINT_MISMATCH:A1,0/0/0,INVALID_CONTRACT,True
+fallback_fingerprint_mismatch,runtime baseline differs from fallback,A1/A2/A3,0/0/0,False,INVALID_CONTRACT,FALLBACK_FINGERPRINT_MISMATCH,0/0/0,INVALID_CONTRACT,True

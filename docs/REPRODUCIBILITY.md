@@ -26,6 +26,14 @@ recorded with:
 
     python scripts/run_smoke.py --tests-only
 
+The paper's direct contract-conformance audit can also be run independently:
+
+    python -m experiments.run_contract_conformance
+
+It writes nine case records plus a manifest to
+`results/reference/contract_conformance` by default. Use `--out` for a scratch
+rerun when the reference tree should remain untouched.
+
 This command performs:
 
 - byte-code compilation of the public package, tests, scripts, and experiments;
@@ -75,7 +83,7 @@ The most important commands are:
 
     python experiments/run_causal_reachability_confirmatory.py
 
-The structural confirmatory runner writes to its frozen default output path
+The fresh-seed structural-routing runner writes to its frozen default output path
 because its preregistered seeds and manifest are part of the test. It requires
 the documented RAN inputs for every domain; do not silently drop unavailable
 task cells.
@@ -158,6 +166,8 @@ deployment-integrity ledger.
   from rendered figures.
 - Paired tests require identical seed sets and common random numbers.
 - Adapter labels describe common-task objectives, not native reproductions.
-- Structural reachability is a necessary eligibility gate on retained tasks,
-  not causal discovery and not a sufficient benefit certificate.
+- Declared reachability is a contract-conditional screening condition, not
+  causal discovery or a benefit certificate.
+- Operation fingerprints bind canonical descriptors; they do not establish
+  semantic equivalence or replace trusted-registry governance.
 - Negative and identity results are part of the evidence and must be retained.

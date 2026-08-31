@@ -3,15 +3,18 @@
 [![CI](https://github.com/Laswell1551/EpiTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/Laswell1551/EpiTwin/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-EpiTwin is a research artifact for decision-centric synchronization in
-closed-loop network management. It separates three decisions that are often
-conflated:
+EpiTwin-SR is a research artifact for structural response eligibility in
+closed-loop network management. Given an upstream alarm and a candidate
+response, it first binds the runtime response ID, schema/graph versions,
+component set, operation fingerprints, and active-baseline fingerprint to a
+registered contract. It then applies component-wise or atomic masks over
+operator-declared paths from response-affected upstream nodes to action,
+future managed state, and loss. A nonconforming proposal or unsupported path
+retains the active baseline.
 
-1. EpiSync ranks telemetry by expected preventable downstream decision loss.
-2. EpiSync-E detects persistent model mismatch with an anytime-valid
-   innovation e-process.
-3. EpiTwin-SR permits the response only when an operator-declared
-   telemetry-to-belief-to-action-to-state-to-loss path exists.
+The repository also preserves the fixed acquisition and mismatch-detection
+implementations used as upstream experimental inputs. Their valuation and
+detection constructions are not part of the EpiTwin-SR authorization API.
 
 This repository is the cleaned public-release tree for the companion IEEE
 Transactions on Network and Service Management manuscript. It includes the
@@ -43,14 +46,67 @@ Python 3.10 or newer is required. The artifact was validated with Python 3.12.
 
 On Linux or macOS, activate with `source .venv/bin/activate`.
 
-The editable install exposes the small, stable `epitwin` API. For example:
+The editable install exposes the small, stable `epitwin` API. A registered
+vector response can mix telemetry- and controller-originated paths:
 
 ```python
-from epitwin import MixtureEGate, is_structurally_eligible
+from epitwin import (
+    ResponseProposal,
+    TypedManagementGraph,
+    operation_fingerprint,
+    register_response_contract,
+    route_response_contract,
+)
 
-gate = MixtureEGate(max_observations=100, alpha=0.05)
-assert is_structurally_eligible("controlled")
+ops = {
+    "A1": operation_fingerprint("reserve-query", {"slice": 1}),
+    "A2": operation_fingerprint("reserve-query", {"slice": 2}),
+    "A3": operation_fingerprint("switch-controller", {"profile": "safe"}),
+}
+fallback = operation_fingerprint("baseline", {"revision": 7})
+graph = TypedManagementGraph(
+    version="graph-11",
+    node_types={
+        "telemetry:kpm": "telemetry", "belief:twin": "belief",
+        "controller:mode": "configuration",
+        "A1": "action", "A2": "action", "A3": "action",
+        "state:q": "state", "state:load": "state",
+        "loss:delay": "loss", "loss:sla": "loss",
+    },
+    edges={
+        "telemetry:kpm": ("belief:twin",), "belief:twin": ("A1",),
+        "A1": ("state:q",), "state:q": ("loss:delay",),
+        "controller:mode": ("A3",), "A3": ("state:load",),
+        "state:load": ("loss:sla",),
+    },
+)
+contract = register_response_contract(
+    response_id="vector-response",
+    schema_version="schema-7",
+    graph=graph,
+    affected_sources=("telemetry:kpm", "controller:mode"),
+    affected_components=("A1", "A2", "A3"),
+    operation_fingerprints=ops,
+    fallback_fingerprint=fallback,
+    atomic=False,
+)
+proposal = ResponseProposal(
+    response_id=contract.response_id,
+    schema_version=contract.schema_version,
+    graph_version=contract.graph_version,
+    affected_components=contract.affected_components,
+    operation_fingerprints=ops,
+    baseline_fingerprint=fallback,
+)
+decision = route_response_contract(
+    {contract.response_id: contract}, proposal, alarm_active=True
+)
+assert tuple(decision.component_masks.values()) == (1, 0, 1)
 ```
+
+Reproduce the nine-case deterministic conformance audit:
+
+    python -m experiments.run_contract_conformance
 
 Run a small paired management experiment:
 
@@ -75,7 +131,7 @@ The distribution name is `epitwin-research`, while the import name is
 
 ## Repository map
 
-- `src/epitwin/`: tested reusable gate and structural-routing API.
+- `src/epitwin/`: tested reusable contract and structural-routing API.
 - `experiments/`: controlled, packet, slice, RAN, robustness, and figure
   scripts.
 - `code/theory/`: executable numerical checks and theorem source.
@@ -113,9 +169,9 @@ in `docs/DATA.md` and `docs/THIRD_PARTY.md`.
 Use `CITATION.cff` for software citation metadata. The associated manuscript
 is:
 
-J. Lin, S. Yan, and M. Peng, "EpiTwin: Structurally Eligible Decision-Centric
-Synchronization for Closed-Loop Network Management," manuscript prepared for
-IEEE Transactions on Network and Service Management, 2026.
+J. Lin, S. Yan, and M. Peng, "EpiTwin-SR: Structural Response Eligibility for
+Closed-Loop Network Digital Twin Management," manuscript prepared for IEEE
+Transactions on Network and Service Management, 2026.
 
 ## Contact
 

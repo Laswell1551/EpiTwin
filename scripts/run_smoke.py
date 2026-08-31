@@ -30,10 +30,7 @@ def run(label: str, command: list[str]) -> dict[str, object]:
     print(f"[smoke] {label}", flush=True)
     started = time.perf_counter()
     env = os.environ.copy()
-    if label == "compileall":
-        env["PYTHONPYCACHEPREFIX"] = str(OUT / "pycache")
-    else:
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     process = subprocess.run(
         command,
         cwd=ROOT,
@@ -72,12 +69,10 @@ def main() -> int:
     py = sys.executable
     commands = [
         (
-            "compileall",
+            "syntax check",
             [
                 py,
-                "-m",
-                "compileall",
-                "-q",
+                "scripts/check_python_syntax.py",
                 "src",
                 "tests",
                 "experiments",

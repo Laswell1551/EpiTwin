@@ -1,0 +1,12 @@
+{
+  "experiment": "EpiTwin-SR deterministic contract-conformance audit",
+  "case_count": 9,
+  "all_pass": true,
+  "mixed_decomposable_mask": "1/0/1",
+  "mixed_atomic_mask": "0/0/0",
+  "invalid_cases_fail_closed": true,
+  "source_hashes": {
+    "runner": "8c85ad4cfaf067c5fd5e13c0be8646db314506b656cb22b7f8609c309ca2dc75",
+    "contract_router": "3656dffaac8acc258555465bfe43e02d64a9ec74920724117748c07ea475acd9"
+  }
+}

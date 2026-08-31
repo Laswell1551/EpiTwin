@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this artifact, please cite the software and the associated manuscript."
-title: "EpiTwin: Structurally Eligible Decision-Centric Synchronization for Closed-Loop Network Management"
+title: "EpiTwin-SR: Structural Response Eligibility for Closed-Loop Network Digital Twin Management"
 type: software
 version: 0.1.0
 date-released: 2026-08-29
@@ -20,8 +20,8 @@ authors:
     affiliation: "Beijing University of Posts and Telecommunications"
 keywords:
   - network digital twin
-  - telemetry synchronization
-  - value of information
+  - response authorization
+  - structural reachability
+  - policy routing
   - O-RAN
-  - anytime-valid inference
 license: "Apache-2.0"

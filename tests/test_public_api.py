@@ -19,11 +19,26 @@ from epitwin import (
 
 def test_top_level_exports_are_intentional() -> None:
     assert set(epitwin.__all__) == {
+        "ATOMIC_ABSTENTION",
+        "ContractDecision",
         "DEFAULT_CAUSAL_EDGES",
+        "ELIGIBLE_ATOMIC",
+        "ELIGIBLE_COMPONENT",
+        "INVALID_CONTRACT",
         "MixtureEGate",
+        "NO_ALARM",
+        "NO_PATH",
+        "NOT_REQUESTED",
+        "PARTIAL_ELIGIBILITY",
         "QuantileMixtureEGate",
+        "ResponseContract",
+        "ResponseProposal",
+        "TypedManagementGraph",
         "bernoulli_e_factor_expectation",
         "is_structurally_eligible",
+        "operation_fingerprint",
+        "register_response_contract",
+        "route_response_contract",
         "route_structural_policy",
     }
     assert epitwin.__version__ == "0.1.0"
