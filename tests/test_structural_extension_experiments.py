@@ -20,10 +20,14 @@ def test_stochastic_mixed_component_identities() -> None:
             "alarm_only",
             "sr_decomposable",
             "sr_atomic",
+            "sr_missing_a3",
+            "sr_spurious_a2",
         )
     }
     assert rows["sr_decomposable"]["active_mask"] == "1/0/1"
     assert rows["sr_atomic"]["active_mask"] == "0/0/0"
+    assert rows["sr_missing_a3"]["active_mask"] == "1/0/0"
+    assert rows["sr_spurious_a2"]["active_mask"] == "1/1/1"
     assert (
         rows["sr_decomposable"]["loss_trajectory_sha256"]
         == rows["alarm_only"]["loss_trajectory_sha256"]
@@ -34,6 +38,15 @@ def test_stochastic_mixed_component_identities() -> None:
     )
     assert rows["alarm_only"]["unsupported_operations"] == 100
     assert rows["sr_decomposable"]["unsupported_operations"] == 0
+    assert rows["sr_spurious_a2"]["unsupported_operations"] == 100
+    assert (
+        rows["sr_spurious_a2"]["loss_trajectory_sha256"]
+        == rows["sr_decomposable"]["loss_trajectory_sha256"]
+    )
+    assert (
+        rows["sr_missing_a3"]["post_shift_mean_loss"]
+        > rows["sr_decomposable"]["post_shift_mean_loss"]
+    )
 
 
 def test_scaling_graph_and_cached_route() -> None:

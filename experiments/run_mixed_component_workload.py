@@ -25,7 +25,14 @@ from epitwin import (
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "results" / "generated" / "mixed_component_workload"
 COMPONENTS = ("A1", "A2", "A3")
-POLICIES = ("baseline", "alarm_only", "sr_decomposable", "sr_atomic")
+POLICIES = (
+    "baseline",
+    "alarm_only",
+    "sr_decomposable",
+    "sr_atomic",
+    "sr_missing_a3",
+    "sr_spurious_a2",
+)
 HORIZON = 120
 SHIFT_SLOT = 20
 NOMINAL_ARRIVAL = np.asarray((0.70, 0.55), dtype=float)
@@ -57,9 +64,23 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def make_graph() -> TypedManagementGraph:
+def make_graph(variant: str = "registered") -> TypedManagementGraph:
+    if variant not in {"registered", "missing_a3", "spurious_a2"}:
+        raise ValueError(f"unknown graph variant: {variant}")
+    edges: dict[str, tuple[str, ...]] = {
+        "telemetry:queues": ("belief:queues",),
+        "belief:queues": COMPONENTS,
+        "A1": ("state:queue-1",),
+        "A3": ("state:queue-2",),
+        "state:queue-1": ("loss:weighted-backlog",),
+        "state:queue-2": ("loss:weighted-backlog",),
+    }
+    if variant == "missing_a3":
+        edges.pop("A3")
+    elif variant == "spurious_a2":
+        edges["A2"] = ("state:queue-1",)
     return TypedManagementGraph(
-        version="mixed-queue-graph-1",
+        version=f"mixed-queue-graph-1-{variant}",
         node_types={
             "telemetry:queues": "telemetry",
             "belief:queues": "belief",
@@ -70,22 +91,21 @@ def make_graph() -> TypedManagementGraph:
             "state:queue-2": "state",
             "loss:weighted-backlog": "loss",
         },
-        edges={
-            "telemetry:queues": ("belief:queues",),
-            "belief:queues": COMPONENTS,
-            "A1": ("state:queue-1",),
-            "A3": ("state:queue-2",),
-            "state:queue-1": ("loss:weighted-backlog",),
-            "state:queue-2": ("loss:weighted-backlog",),
-        },
+        edges=edges,
     )
 
 
 def make_contract_bundle() -> dict[str, tuple[dict[str, Any], ResponseProposal]]:
-    graph = make_graph()
     bundle: dict[str, tuple[dict[str, Any], ResponseProposal]] = {}
-    for policy, atomic in (("sr_decomposable", False), ("sr_atomic", True)):
-        response_id = "mixed-vector-atomic" if atomic else "mixed-vector-decomp"
+    specifications = (
+        ("sr_decomposable", False, "registered"),
+        ("sr_atomic", True, "registered"),
+        ("sr_missing_a3", False, "missing_a3"),
+        ("sr_spurious_a2", False, "spurious_a2"),
+    )
+    for policy, atomic, variant in specifications:
+        graph = make_graph(variant)
+        response_id = f"mixed-vector-{policy.removeprefix('sr_')}"
         contract = register_response_contract(
             response_id=response_id,
             schema_version="mixed-queue-schema-1",
@@ -253,6 +273,14 @@ def paired_effects(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "unsupported_operations",
             "unsupported_operations",
         ),
+        ("sr_missing_a3", "sr_decomposable", "loss", "post_shift_mean_loss"),
+        ("sr_spurious_a2", "sr_decomposable", "loss", "post_shift_mean_loss"),
+        (
+            "sr_spurious_a2",
+            "sr_decomposable",
+            "unsupported_operations",
+            "unsupported_operations",
+        ),
     )
     output: list[dict[str, Any]] = []
     for left, right, metric, field in pairs:
@@ -339,6 +367,9 @@ def main() -> None:
     atomic_by_seed = {
         int(row["seed"]): row for row in grouped["sr_atomic"]
     }
+    spurious_by_seed = {
+        int(row["seed"]): row for row in grouped["sr_spurious_a2"]
+    }
     decomp_alarm_identity = all(
         alarm_by_seed[seed]["loss_trajectory_sha256"]
         == decomp_by_seed[seed]["loss_trajectory_sha256"]
@@ -349,6 +380,11 @@ def main() -> None:
         == atomic_by_seed[seed]["loss_trajectory_sha256"]
         for seed in baseline_by_seed
     )
+    spurious_decomp_identity = all(
+        spurious_by_seed[seed]["loss_trajectory_sha256"]
+        == decomp_by_seed[seed]["loss_trajectory_sha256"]
+        for seed in spurious_by_seed
+    )
     expected_unsupported = HORIZON - SHIFT_SLOT
     qa = {
         "status": "pass",
@@ -356,8 +392,11 @@ def main() -> None:
         "observed_rows": len(rows),
         "decomposable_mask": grouped["sr_decomposable"][0]["active_mask"],
         "atomic_mask": grouped["sr_atomic"][0]["active_mask"],
+        "missing_a3_mask": grouped["sr_missing_a3"][0]["active_mask"],
+        "spurious_a2_mask": grouped["sr_spurious_a2"][0]["active_mask"],
         "decomposable_alarm_only_loss_identity": decomp_alarm_identity,
         "atomic_baseline_loss_identity": atomic_baseline_identity,
+        "spurious_a2_decomposable_loss_identity": spurious_decomp_identity,
         "alarm_only_unsupported_per_seed": expected_unsupported,
         "decomposable_unsupported_per_seed": 0,
     }
@@ -365,8 +404,11 @@ def main() -> None:
         qa["observed_rows"] == qa["expected_rows"],
         qa["decomposable_mask"] == "1/0/1",
         qa["atomic_mask"] == "0/0/0",
+        qa["missing_a3_mask"] == "1/0/0",
+        qa["spurious_a2_mask"] == "1/1/1",
         decomp_alarm_identity,
         atomic_baseline_identity,
+        spurious_decomp_identity,
         all(
             row["unsupported_operations"] == expected_unsupported
             for row in grouped["alarm_only"]
@@ -374,6 +416,20 @@ def main() -> None:
         all(
             row["unsupported_operations"] == 0
             for row in grouped["sr_decomposable"]
+        ),
+        all(
+            row["unsupported_operations"] == expected_unsupported
+            for row in grouped["sr_spurious_a2"]
+        ),
+        float(
+            np.mean(
+                [row["post_shift_mean_loss"] for row in grouped["sr_missing_a3"]]
+            )
+        )
+        > float(
+            np.mean(
+                [row["post_shift_mean_loss"] for row in grouped["sr_decomposable"]]
+            )
         ),
     )
     if not all(checks):
@@ -425,4 +481,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

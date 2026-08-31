@@ -35,6 +35,18 @@ active at the fixed shift time.  We run 200 paired seeds beginning at
 This is a mechanism/capability experiment.  It is not used to claim that the
 candidate response is generally optimal.
 
+### Graph-declaration diagnostic extension
+
+After the base routing QA passed, and before executing these diagnostic
+variants, we fixed two graph perturbations without changing any workload,
+seed, action, or metric.  `missing_A3` deletes the declared edge from `A3` to
+queue 2 even though the simulator retains the operation's physical effect;
+the router should therefore false-abstain on `A3`.  `spurious_A2` adds a
+declared path from `A2` to loss even though the simulator retains `A2` as a
+read-only diagnostic; the router should therefore admit an unsupported
+operation.  These variants quantify the two contract-governance failure modes
+and are reported as diagnostics, not as confirmatory performance tests.
+
 ## Contract-registration and routing microbenchmark
 
 Typed chain-and-fanout graphs contain 1,000, 5,000, 10,000, or 25,000 nodes
