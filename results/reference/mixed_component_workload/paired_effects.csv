@@ -1,0 +1,8 @@
+left_policy,right_policy,metric,paired_seeds,left_minus_right_mean,ci_low,ci_high,relative_mean_percent,relative_ci_low_percent,relative_ci_high_percent,paired_t_p_value
+baseline,sr_decomposable,loss,200,19.826623125000005,19.012081497965276,20.641164752034733,78.6507341300557,77.88945802206723,79.41201023804416,2.2926725760548635e-111
+alarm_only,sr_decomposable,loss,200,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+baseline,sr_atomic,loss,200,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+alarm_only,sr_decomposable,unsupported_operations,200,100.0,100.0,100.0,100.0,100.0,100.0,0.0
+sr_missing_a3,sr_decomposable,loss,200,10.267703125,9.634096242754081,10.90131000724592,63.81642477406802,62.17373033163509,65.45911921650095,2.6728647496794312e-80
+sr_spurious_a2,sr_decomposable,loss,200,0.0,0.0,0.0,0.0,0.0,0.0,1.0
+sr_spurious_a2,sr_decomposable,unsupported_operations,200,100.0,100.0,100.0,100.0,100.0,100.0,0.0

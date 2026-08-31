@@ -1,0 +1,8 @@
+{
+  "status": "pass",
+  "expected_cells": 12,
+  "observed_cells": 12,
+  "node_counts_exact": true,
+  "all_components_admitted": true,
+  "batch_response_count": 32
+}

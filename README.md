@@ -108,6 +108,18 @@ Reproduce the nine-case deterministic conformance audit:
 
     python -m experiments.run_contract_conformance
 
+Reproduce the 200-seed stochastic mixed-component and graph-declaration audit:
+
+    python -m experiments.run_mixed_component_workload
+
+Measure cold registration and cached routing on typed graphs from 1,000 to
+25,000 nodes, including a 32-response registry:
+
+    python -m experiments.run_structural_scaling
+
+Both commands write new runs under `results/generated` by default. The frozen
+reference outputs used by the manuscript remain under `results/reference`.
+
 Run a small paired management experiment:
 
     python experiments/run_tnsm_management_baselines.py \

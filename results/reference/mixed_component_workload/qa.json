@@ -1,0 +1,14 @@
+{
+  "status": "pass",
+  "expected_rows": 1200,
+  "observed_rows": 1200,
+  "decomposable_mask": "1/0/1",
+  "atomic_mask": "0/0/0",
+  "missing_a3_mask": "1/0/0",
+  "spurious_a2_mask": "1/1/1",
+  "decomposable_alarm_only_loss_identity": true,
+  "atomic_baseline_loss_identity": true,
+  "spurious_a2_decomposable_loss_identity": true,
+  "alarm_only_unsupported_per_seed": 100,
+  "decomposable_unsupported_per_seed": 0
+}

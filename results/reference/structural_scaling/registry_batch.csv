@@ -1,0 +1,2 @@
+graph_nodes,graph_edges,responses,components_per_response,registered_components,registration_repeats,batch_registration_p50_ms,batch_registration_p95_ms,registration_p50_ms_per_response,route_iterations,cached_route_p50_us,cached_route_p95_us,all_components_admitted
+10000,10006,32,8,256,3,1832.7989,1844.66666,57.274965625,5000,15.2,17.6,True

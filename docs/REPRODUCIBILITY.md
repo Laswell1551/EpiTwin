@@ -34,6 +34,20 @@ It writes nine case records plus a manifest to
 `results/reference/contract_conformance` by default. Use `--out` for a scratch
 rerun when the reference tree should remain untouched.
 
+The direct stochastic mixed-component audit and portable overhead
+microbenchmark are:
+
+    python -m experiments.run_mixed_component_workload
+    python -m experiments.run_structural_scaling
+
+They write to `results/generated` by default. The first command reproduces
+component-wise and atomic identities over 200 paired seeds and includes fixed
+missing-edge and spurious-edge diagnostics. The second excludes graph
+construction, times cold witness registration and cached decision routing, and
+records the interpreter/platform in its manifest. Timing values are
+workstation-specific; output masks and cell coverage are the portable QA
+conditions.
+
 This command performs:
 
 - byte-code compilation of the public package, tests, scripts, and experiments;
@@ -82,6 +96,12 @@ The most important commands are:
       --out results/generated/top_venue_objective_benchmark
 
     python experiments/run_causal_reachability_confirmatory.py
+
+    python -m experiments.run_mixed_component_workload \
+      --out results/generated/mixed_component_workload
+
+    python -m experiments.run_structural_scaling \
+      --out results/generated/structural_scaling
 
 The fresh-seed structural-routing runner writes to its frozen default output path
 because its preregistered seeds and manifest are part of the test. It requires

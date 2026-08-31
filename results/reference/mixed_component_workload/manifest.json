@@ -1,0 +1,41 @@
+{
+  "experiment": "stochastic mixed-component structural routing",
+  "protocol": "research/preregistrations/STRUCTURAL_ROUTING_EXTENSION_PROTOCOL.md",
+  "seed_start": 26090100,
+  "seed_count": 200,
+  "seed_end": 26090299,
+  "policies": [
+    "baseline",
+    "alarm_only",
+    "sr_decomposable",
+    "sr_atomic",
+    "sr_missing_a3",
+    "sr_spurious_a2"
+  ],
+  "horizon": 120,
+  "shift_slot": 20,
+  "nominal_arrival": [
+    0.7,
+    0.55
+  ],
+  "shifted_arrival": [
+    1.1,
+    0.92
+  ],
+  "base_service": [
+    0.9,
+    0.75
+  ],
+  "service_increment": [
+    0.35,
+    0.3
+  ],
+  "loss_weights": [
+    1.0,
+    1.25
+  ],
+  "source_hashes": {
+    "runner": "3984649e82696d29549f655c581fe7bc8818144e8436acc25e321b5bf7663c44",
+    "contract_router": "3656dffaac8acc258555465bfe43e02d64a9ec74920724117748c07ea475acd9"
+  }
+}

@@ -8,6 +8,10 @@
   fingerprints, and active-baseline fingerprints to registered contracts.
 - Added component-wise and atomic routing with fail-closed reason codes.
 - Added a reproducible nine-case contract-conformance and mixed-component audit.
+- Added a 200-seed stochastic mixed-component workload with missing- and
+  spurious-edge diagnostics.
+- Added cold-registration and cached-routing measurements through 25,000 graph
+  nodes, 32 action components, and a 32-response registry.
 
 ## 0.1.0 — 2026-08-29
 

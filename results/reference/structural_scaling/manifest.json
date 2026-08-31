@@ -1,0 +1,35 @@
+{
+  "experiment": "contract registration and cached routing microbenchmark",
+  "protocol": "research/preregistrations/STRUCTURAL_ROUTING_EXTENSION_PROTOCOL.md",
+  "quick": false,
+  "graph_sizes": [
+    1000,
+    5000,
+    10000,
+    25000
+  ],
+  "component_counts": [
+    1,
+    8,
+    32
+  ],
+  "registration_repeats": 5,
+  "route_iterations": 5000,
+  "batch": {
+    "graph_nodes": 10000,
+    "responses": 32,
+    "components_per_response": 8,
+    "registration_repeats": 3
+  },
+  "timing_boundary": "graph construction excluded; registration includes typed path search and witness materialization; routing uses cached witnesses and materializes component decisions",
+  "environment": {
+    "python": "3.12.7",
+    "implementation": "CPython",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD"
+  },
+  "source_hashes": {
+    "runner": "290970806a3ed9d88bcb844538afe29c49b61fedb194206c11e09e48eb3d3130",
+    "contract_router": "3656dffaac8acc258555465bfe43e02d64a9ec74920724117748c07ea475acd9"
+  }
+}

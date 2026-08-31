@@ -3,6 +3,8 @@
 | Evidence question | Primary runner | Supporting code | Frozen protocol | Reference output/input |
 |---|---|---|---|---|
 | Contract conformance and mixed-component masks | `experiments/run_contract_conformance.py` | `src/epitwin/structural.py`, `tests/test_structural_contracts.py` | Deterministic specified-output audit; no stochastic protocol | `results/reference/contract_conformance` |
+| Stochastic mixed-component routing and graph-declaration errors | `experiments/run_mixed_component_workload.py` | `src/epitwin/structural.py`, `tests/test_structural_extension_experiments.py` | `research/preregistrations/STRUCTURAL_ROUTING_EXTENSION_PROTOCOL.md` | `results/reference/mixed_component_workload` |
+| Contract-registration and cached-route overhead | `experiments/run_structural_scaling.py` | `src/epitwin/structural.py`, `tests/test_structural_extension_experiments.py` | `research/preregistrations/STRUCTURAL_ROUTING_EXTENSION_PROTOCOL.md` | `results/reference/structural_scaling` |
 | Equal-budget management | `experiments/run_tnsm_management_baselines.py` | `experiments/pilot_active_sync.py` | `research/preregistrations/TNSM_BASELINE_PREREGISTRATION.md` | `results/reference/tnsm_management_baselines` |
 | Reporting overhead | `experiments/run_tnsm_variable_overhead.py` | `experiments/run_trace_packet_emulator.py` | `research/preregistrations/TNSM_VARIABLE_OVERHEAD_PREREGISTRATION.md` | `results/reference/tnsm_variable_overhead` |
 | Multi-slice assurance | `experiments/run_tnsm_slice_service.py` | `experiments/run_trace_packet_emulator.py` | `research/preregistrations/TNSM_SLICE_SERVICE_PREREGISTRATION.md` | `results/reference/tnsm_slice_service_ols` |
